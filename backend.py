@@ -29,6 +29,8 @@ def load_key(config):
     env_name = config.get('api_key_env', 'XFYUN_API_KEY')
     if os.environ.get(env_name):
         return os.environ[env_name]
+    if not config.get('credential_file'):
+        raise ValueError(f'Missing model API credential; set the {env_name} environment variable.')
     source = Path(config['credential_file']).read_text()
     match = re.search(r'Bearer\s+([^\s"\x27$\\]+)', source, re.I)
     if not match:

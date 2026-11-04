@@ -92,7 +92,7 @@
   "independent_understanding": true,
   "evidence_flow": true,
   "evaluation_failure_policy": "saved_completed_action_failure_v2",
-  "candidate": "provoke-research-20261104",
+  "candidate": "provoke-publication-20261104",
   "consultation_mode": "single_turn",
   "release_scope": "One-question research template; larger study budgets require an explicit run contract.",
   "paired": false,

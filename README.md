@@ -2,24 +2,21 @@
 
 **A PROblem-oriented, Tool-Augmented Agent for Verifiable Orchestration of Knowledge and Evidence in HCM Consultation**
 
-Provoke is a single-turn research agent for adult hypertrophic cardiomyopathy (HCM) consultation. It accepts one question and the information available with that question, retrieves and reads medical sources, grounds clinical data, uses registered risk calculators or reported-variant interpretation when needed, and produces one answer. It supports paired comparison with the same underlying language model.
+Provoke is a single-turn research agent for adult hypertrophic cardiomyopathy (HCM) consultation. It combines source retrieval and reading, clinical-data grounding, registered risk calculation and reported-genetic-result interpretation. Each question starts from an independent state and produces one answer. A paired runner compares Provoke with the same language-model backbone.
 
-This release fixes the implementation, not the correctness of every answer. It is research software, not a clinically validated deployment.
+## Research configuration
 
-## Frozen version
+- Publication release: `provoke-publication-20261104`; previous source snapshot: `provoke-research-20261104`.
+- Clinical base: adopted F evidence-reading implementation, including NYHA, age, measurement-method and natural genetic-classification binding fixes.
+- Model: `qwen3.7-flash-2026-07-15`, `enable_thinking=false`, temperature `0.2`, top-p `0.95`.
+- Agent actions use native function interfaces. Task understanding and formal synthesis use the existing JSON Schema stages.
+- The research entry is `single_turn.py`. Cross-turn memory and clinical deployment are outside this release's study scope.
 
-- Release tag: `provoke-research-20261104`.
-- Exported from implementation commit `30cfcd21215f209500a682c547aa15e54e5789c9`.
-- Retains the adopted F evidence-reading implementation, NYHA/age/measurement binding fixes and the subsequent natural-language genetic classification admission fix.
-- Top-level Python modules, tool contracts, original calculator files, review assets and existing test fixtures are byte-identical to that source commit. Packaging changes are documentation, dependency declarations, examples and release-integrity tooling.
-- Model: `qwen3.7-flash-2026-07-15`; `enable_thinking=false`; temperature `0.2`; top-p `0.95`.
-- Every question starts with empty consultation history. Base receives the same user information and matched model/sampling settings, with its own direct-answer instructions.
+Version provenance and file hashes are in `RELEASE.json`. Publication changes do not modify clinical prompts, tool contracts, formulas, fact-admission definitions or recovery opportunities.
 
-`RELEASE.json` records provenance, method settings and published-file hashes. `runtime/dependencies.json` records exact external resource fingerprints from the reference deployment. Those resources are not bundled.
+## Install and check
 
-## Setup and offline checks
-
-Reference platform: Linux, Python 3.12.14 and CPU PyTorch. Recorded runtime versions are in `requirements.txt`. Node.js is needed only for the review-interface test.
+The reference environment is Linux with Python 3.12.14 and CPU PyTorch. Use the recorded versions in `requirements.txt`. Node.js is needed only for the review-interface test.
 
 ```sh
 python3.12 -m venv .venv
@@ -30,55 +27,53 @@ python -B tests/run_offline.py
 node tests/test_review_ui.cjs
 ```
 
-Versions were read from the working deployment; a fresh package-index installation was not performed during export. The offline suite blocks model/counting/network access and exercises actual entry, graph, delivery, SQLite reread, isolation and budget paths with simulated services. Simulations are engineering checks, not new clinical answers.
+Offline tests block model/counting/network access. They cover graph entry, binding, registered calculations, delivery, SQLite reread, isolation and budget behavior with simulated services. A passing test suite is an engineering result, not a clinical validation result. The reference-runtime checks do not replace testing a fresh installation on another platform.
 
-## Export verification (2026-11-04)
+## Prepare resources and configuration
 
-The exported package passed 70 Python offline tests on the reference Linux runtime, including single-turn paired scheduling, accepted delivery/SQLite reread and isolated consultations. The review-interface test passed on Windows with Node.js 24.22.1; Node was not available in the server shell PATH. The 50 external dependency files (30 assets, 3 index files, 10 encoder files and 7 reranker files) matched their frozen hashes, and the recorded Python package versions matched the actual deployment. All 48 protected existing source/interface/review/test files matched the source commit byte-for-byte. The release hash checker and Python/JSON syntax and private-file checks passed.
+Full consultations require the authorized source registry and extracted texts, retrieval index, local encoder/reranker files, a compatible counting service and access to the fixed language-model endpoint. See [resource preparation](resources/README.md). The source catalog contains bibliographic metadata; full texts, index, weights and counting-server deployment are separate resources.
 
-No model-generation, tokenizer or retrieval-service requests were sent. No new medical answer-quality evaluation or fresh dependency installation was performed. Verification logs remain with the private release work record rather than being mixed into the public source tree.
+1. Copy `config.example.json` to a private directory outside the repository.
+2. Set the model endpoint, `tokenizer_url`, `assets_dir`, `index_dir`, `encoder_path`, `reranker_path`, external `output_dir`, and the absolute path of `runtime/dependencies.json`.
+3. Provide `DASHSCOPE_API_KEY` in the process environment. Keep credentials and private configuration outside version control.
+4. Run the offline environment check:
 
-## External resources and private configuration
+```sh
+python -B tools/check_environment.py --config /absolute/private/config.local.json
+```
 
-Full consultations require a licensed, version-matched source registry/extracted corpus and retrieval index; local encoder/reranker files; the fixed model endpoint; and a compatible `/tokenize` and `/apply-template` service. See `resources/README.md` for formats and identity checks. `resources/source_catalog.json` contains citation metadata only. No full-text resources, weights, index or counting-server deployment are bundled or automatically downloaded.
+This command checks configuration, dependency versions, frozen resource hashes and the external output location without creating a consultation or contacting model/counting services. Service reachability and provider authentication are exercised only by an authorized actual run. A different corpus or rebuilt index requires an explicit new resource snapshot; do not edit hashes just to bypass identity checks.
 
-Copy `config.example.json` to a private directory outside this repository. Set `assets_dir`, `index_dir`, `encoder_path`, `reranker_path`, `tokenizer_url`, model `url` and external `output_dir`. Point `dependency_manifest` to this repository's `runtime/dependencies.json` by absolute path if needed. Preserve the frozen clinical method/recovery settings for reference-method runs.
-
-Provide the model credential through the `DASHSCOPE_API_KEY` process environment. Do not commit a live credential or private configuration.
-
-## Independent question and paired batch
+## Run
 
 ```sh
 python -B single_turn.py --name study_001 --config /absolute/private/config.local.json --question-file /absolute/private/question.txt
 python -B single_turn.py --name paired_001 --config /absolute/private/config.local.json --cases examples/single_turn_cases.json --paired
 ```
 
-The example is synthetic and demonstrates input format only. Studies use their separately frozen question files. Case/consultation IDs must be unique; prior history and seeded previous-turn state are rejected by the single-turn entry. Each run needs a new name. The example configuration is for a small run; larger study budgets must be specified before execution.
+The example is synthetic and illustrates the input format. Study batches use separately frozen question files and budgets. Each question has a unique consultation ID, no previous history, and the same original information in both paired arms. Each batch needs a new name. The template budget is for a small run; set larger study limits before execution.
 
-External outputs preserve input/configuration snapshots, first requests/responses, tools, evidence, calculations, SQLite state, resource ledger, deliveries and failures. Unknown usage/cancellation and unsafe save/execution states retain their original stop policy. This export adds no quality retry or parameter repair.
+Run artifacts are stored outside the source tree. First responses, tool outcomes, unavailable work, failures and usage remain in the records. The runner does not replace unsuccessful answers with selected retries.
 
-## Actual workflow and code
+## Workflow and artifacts
 
-1. **Task understanding:** the model submits current focus, required work and evidence questions; the program validates, saves and reads back the submission.
-2. **Action selection:** the model proposes an exposed native tool/control action and parameters. Local contracts and object/source restrictions apply.
-3. **Preparation and tools:** the registered executor grounds necessary inputs, retrieves/reads sources or executes work. Missing, conflicting and inapplicable inputs remain explicit.
-4. **State update:** accepted facts, evidence, results, validity, errors and consumption are recorded. The graph selects another action, prepares an answer or stops.
-5. **Synthesis and delivery:** question, current records, selected originals, valid results and remaining limitations are assembled within full-request capacity. The model generates `ClinicalText` text/support; program checks and persistence follow.
+The execution loop is task understanding, action selection, checked preparation/tool execution and state update, followed by answer preparation, formal synthesis, program checks and persistence. Original questions, evidence, valid results and unresolved limitations enter the final request subject to full-request capacity.
 
-Literal model text, program-rendered result sections and citation presentation remain distinct. Tool success, legal structure and valid reference IDs do not certify medical correctness. Evidence coverage and faithful use must be evaluated separately.
+- [Architecture and tools](docs/ARCHITECTURE.md)
+- [Answer fields and saved outputs](docs/OUTPUTS.md)
+- [Evaluation interfaces and study boundaries](docs/EVALUATION.md)
+- [Publication and maintenance](PUBLICATION.md)
 
-Actual prompts/interfaces are retained in source and `contracts.json`: `workflow.py` (graph), `task_planning.py` (task/work), `model_adapter.py` (wire interfaces), `clinical_state.py`/`tool_inputs.py` (grounding), `clinical_tools.py`/`clinical_scores.py` (tools), `corpus.py`/`retrieval.py` (retrieval/read), `evidence_plan.py`/`evidence_loading.py`/`context_pack.py` (evidence/assembly), `verification.py` (response checks), and `compare.py`/`evaluation_isolation.py`/`comparison_budget.py` (comparison, isolation, accounting).
+Formal model text, program-rendered result sections and the reading presentation are different layers. In particular, `first_answer` can contain program-rendered results; it is not a reliable model-only text field. Consult the output guide before exporting answers or scoring materials.
 
-## Scope and evaluation
+The runner automatically produces the existing seven-dimension v1 blank review page. The current four-item paper evaluation is a separate study protocol; its definitions and composite labels are documented in the evaluation guide. This repository contains neither expert scores nor the paper's statistical analysis pipeline.
 
-The study scope is adult HCM. The selectable-tool list excludes the legacy pediatric risk tool. Pediatric arithmetic/regression code is retained as frozen legacy code, not an evaluated pediatric consultation capability. The adult calculator's published model age boundary is separate from the study population rule.
+## Scope and limitations
 
-Legacy multiturn/compatibility functions remain where reused; `single_turn.py` is the study entry. Report interpretation preserves supplied genetic classification; it is not independent variant classification. Automated medical-review models are disabled.
+The study concerns adult HCM. The selectable-tool list excludes the legacy pediatric risk tool; frozen pediatric arithmetic and regression functions remain as internal historical code. The adult model's published age boundary and the study population rule have different purposes.
 
-The optional bundled review exporter retains the earlier **seven-dimension v1** blank template. It is not the later four-item paper scoring protocol. Current study questions, expert scores and statistics are separate assets and not included here. No scores are prefilled.
+Reported-variant interpretation does not independently reclassify a variant. Program checks establish structural/reference or record consistency within their implemented scope; they do not certify medical correctness or complete evidence coverage. This software is intended for offline research, not clinical deployment.
 
-## Publication and licensing
+## License
 
-Upload this repository, not its parent. Exclude private configuration, credentials, medical-source full text, weights, indices, consultation records, answers and scores. See `PUBLICATION.md`.
-
-No project-wide license or redistribution rights for frozen calculator code were confirmed in the supplied metadata. No MIT/Apache license or author identity has been invented. Resolve those rights before describing a public distribution as licensed open source. No GitHub repository was created or pushed by this export.
+Original Provoke code, including the project-authored frozen calculator implementation, is licensed under [Apache License 2.0](LICENSE). Copyright and attribution information is in [NOTICE](NOTICE). External medical sources, model weights and separately installed dependencies retain their respective terms.

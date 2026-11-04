@@ -52,7 +52,9 @@ def validate_single_turn_cases(cases):
 
 
 def load_cases(path=None) -> list[dict]:
-    cases = json.loads(Path(path or ROOT / 'tests/phase3_cases.json').read_text(encoding='utf-8'))
+    if path is None:
+        raise ValueError('Provide --cases with an explicit question file; see examples/single_turn_cases.json for the input format.')
+    cases = json.loads(Path(path).read_text(encoding='utf-8'))
     if not isinstance(cases, list) or not cases:
         raise ValueError('Cases must be a nonempty list')
     ids = set()
@@ -226,7 +228,7 @@ def execute(name: str, smoke=False, resume=False, config_path=None, cases_path=N
             raise ValueError('Fixed arm order must contain each enabled arm exactly once')
         orders = {c['id']: list(config['arm_order']) for c in ordered}
     expected = dict(frozen, cases=ordered, arm_order=orders, seed=SEED, smoke=smoke,
-                    agent_system=SYSTEM, model=model, scope='Fictional development diagnosis, not independent evaluation',
+                    agent_system=SYSTEM, model=model, scope='Research execution; data provenance and evaluation status are defined by the study protocol',
                     round_limits=ledger.limits, base_final_max_tokens=None if config.get('token_budget_policy')=='usage_threshold' else config['final_max_tokens'],
                     comparison_arms=arms,
                     max_conservative_full_batch_calls=len(ordered) * (config['max_model_calls'] + base_slots),
@@ -424,7 +426,7 @@ def execute(name: str, smoke=False, resume=False, config_path=None, cases_path=N
                    dependency_manifest_after_sha256=current_freeze['baseline_sha256'],
                    fixed_input_files_unchanged=fixed_files_unchanged,
                    unchanged_during_batch=current_freeze == frozen and fixed_files_unchanged,
-                   monetary_cost=None, hardware_cost=None, codex_cost=None)
+                   monetary_cost=None, hardware_cost=None)
     save(target / 'summary.json', summary)
     return target
 

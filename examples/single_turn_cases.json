@@ -4,6 +4,10 @@
     "conversation_id": "example_001",
     "patient_id": "example_subject",
     "audience": "doctor",
-    "question": "肥厚型心肌病与一般所说的心肌肥厚有什么区别？"
+    "question": "肥厚型心肌病与一般所说的心肌肥厚有什么区别？",
+    "provenance": {
+      "kind": "synthetic_example",
+      "purpose": "input-format demonstration"
+    }
   }
 ]

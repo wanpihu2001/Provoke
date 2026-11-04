@@ -1,0 +1,10 @@
+Provoke
+Copyright 2026 Provoke contributors
+
+Licensed under the Apache License, Version 2.0.
+
+The Provoke implementation, including its frozen calculator implementation,
+is original project software. Published clinical equations and medical guidance
+retain their source attribution. External medical-source texts, model weights
+and software dependencies are governed by their respective licenses and are
+not relicensed or redistributed through this notice.

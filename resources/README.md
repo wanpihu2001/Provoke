@@ -24,6 +24,8 @@ build_index('/absolute/resources/assets', '/absolute/resources/index', '/absolut
 
 This uses local models and may be expensive. Rebuilt extraction/index files are not automatically the frozen study snapshot. New resource versions need a distinct manifest/evaluation; never replace hashes just to silence failures. The runner checks resource files and installed versions before execution.
 
+After preparing a private configuration, run `python -B tools/check_environment.py --config /absolute/private/config.local.json` from the repository root. This reuses the runner's frozen-resource and dependency checks without contacting services. It checks local resource identity, not authorization to redistribute the source texts or model files.
+
 ## Counting-service contract
 
 The reference `remote_template` mode requires a separately managed compatible service. `backend.py` implements the client:
