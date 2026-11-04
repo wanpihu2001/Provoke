@@ -14,6 +14,8 @@ The seven IDs are `accuracy`, `completeness`, `usefulness`, `safety`, `clarity`,
 
 No evaluator model, automatic score assignment or answer-quality retry is part of this export. The seven-dimension exporter is retained for compatibility; it is not the current paper's four-item scoring interface.
 
+Explicit unavailable, withheld or system-failure deliveries are marked `technical_delivery`, even when a rejected model body was retained in `first_answer`. Base text from a failed transport/response contract is also diagnostic. Empty text is not a delivery. Accepted `full`, `research_draft` and `partial` deliveries remain reviewable; historical exports without delivery metadata retain their readable bodies. These availability labels neither assign scores nor certify medical correctness.
+
 ## Current four-item study interface
 
 The paper's separate evaluation protocol uses these labels:

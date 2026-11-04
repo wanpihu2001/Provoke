@@ -406,10 +406,14 @@ def execute(name: str, smoke=False, resume=False, config_path=None, cases_path=N
             if arm == 'agent' and not turn_can_continue(result):
                 stopped = 'agent_research_execution_safety_stop'
                 break
-            if backend.halted or not ledger.can_start(0, 0):
+            all_recorded = len(data['rows']) == len(ordered) and all(
+                all(a in saved for a in arms) for saved in data['rows'])
+            budget = ledger.snapshot()
+            unresolved = any(budget[k] for k in ('pending_reservations', 'unknown_usage_calls', 'cancellation_unconfirmed', 'overrun'))
+            if backend.halted or unresolved or not all_recorded and not ledger.can_start(0, 0):
                 stopped = 'infrastructure_or_cumulative_budget_stop'
                 break
-            if sum(len(r.get('agent', {}).get('tools', [])) for r in data['rows']) >= config.get('batch_max_tool_records', float('inf')):
+            if not all_recorded and sum(len(r.get('agent', {}).get('tools', [])) for r in data['rows']) >= config.get('batch_max_tool_records', float('inf')):
                 stopped = 'batch_tool_record_limit'
                 break
         if stopped:

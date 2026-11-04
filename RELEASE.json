@@ -1,5 +1,5 @@
 {
-  "release": "provoke-publication-20261104",
+  "release": "provoke-publication-20261104-r1",
   "name": "Provoke",
   "full_name": "A PROblem-oriented, Tool-Augmented Agent for Verifiable Orchestration of Knowledge and Evidence in HCM Consultation",
   "release_date": "2026-11-04",
@@ -89,7 +89,6 @@
     "evidence_conditions.py": "cb93fa37bc06656f9e300e621c41bd538799e2cc3fffb17ecc0d776935d83a75",
     "evidence_loading.py": "c0d79cce3cc1bafc031c8ca35cd8a6aefe748c082fd8e95eef25124dc5c00379",
     "evidence_plan.py": "946f19e0cc60e4f31f724f83dd7cdf2f7ae1aab592b4d910ed3c1490bf19b565",
-    "human_review.py": "7740c43bb4db5d7ef5f543a10ebcbc442ee2c92f2ba567b5696a62d192041a24",
     "model_adapter.py": "0fe2fb3e52f5ab2a3112cb4ad197fe0a34b12caa6d4a52d14ac4bd8954c7d92c",
     "retrieval.py": "22040512eaeca16440582049013440f9e9235d2c70d39b6c5f61f3b52d6a3e2c",
     "review_export.py": "faf8374bb86cfcb06b79cf1151b82d636f72d8adc79c452d1b3f45d4461b1052",
@@ -130,27 +129,27 @@
     "clinical_scores.py": "8e879856613006bf3be06076cebcacc6a56981212e82c0be6275cb223572693e",
     "clinical_state.py": "11bc1fa44a5bec6ec0a6b475b025e8c2fb28030ff981bb6c974fc0b05850d0c6",
     "clinical_tools.py": "5bdfed2ad385a3502e18f9ad4077ab28d32107e3f298bdd567176cc4a3e3b420",
-    "compare.py": "205d823eda21680f206ed5cd28fdb0c05a1fb5dbfeb10a65152c42f499c12150",
+    "compare.py": "92736b0e213807e8c79c99fc623ded55fa5737e90a76f53e462ae2015f2ebfc3",
     "comparison_budget.py": "1951c0a5ecbb13b526853a7df5d7f655d3f8a1430175e986c466075bdf1080b2",
     "comparison_report.py": "ac7d0278f20255a1f540aaed04f90bd6e5b6d3061924df0c6881a0c054898278",
-    "config.example.json": "35b35f087fa5abf76a329d30718635be9d233da6d984e7343a1b806b9cc6abb7",
+    "config.example.json": "acee3a049dc55f5a5fa57ebfc8d0ebfc548c45648953f29bb56d307a2ed1b2f1",
     "context_pack.py": "b082344d0f62a8dcb811292642e4c318c16634493803a7592d1af7cb429fd607",
     "contracts.json": "ae50908060127f33fb89c6cb875fbfc12bbce67954bb0c213b3ffb134d737474",
     "corpus.py": "d64e4ed876987006fb25aa0943478a265f3dbf9a9d83ffa570c5917414ae48ac",
     "docs/ARCHITECTURE.md": "1c6818964eb07e43896b1c337a2f9d3368b8b08394ae60962146678a8721df54",
-    "docs/EVALUATION.md": "d611f2926c728ed28868da425463b5da63727e18541505c1f582da5d872a3817",
-    "docs/OUTPUTS.md": "4f0e1eff18632992bff4216ee406427ff26732a325792c6e0c6a09dddd9ddbc9",
+    "docs/EVALUATION.md": "206e2f24377e3b95b2bf1abdfb1f6960bb724e981f1e430f5050d3a2954f4e89",
+    "docs/OUTPUTS.md": "6a58b71c2fd5a04bcc4d68845592bac7c1db9f99a54f4eca9e3f4a529cd12849",
     "evaluation_isolation.py": "cbdf8b39377ea59d40e6a738ea01b396b6b6d89a8acd161226fb46f41e1ceae4",
     "evidence_conditions.py": "cb93fa37bc06656f9e300e621c41bd538799e2cc3fffb17ecc0d776935d83a75",
     "evidence_loading.py": "c0d79cce3cc1bafc031c8ca35cd8a6aefe748c082fd8e95eef25124dc5c00379",
     "evidence_plan.py": "946f19e0cc60e4f31f724f83dd7cdf2f7ae1aab592b4d910ed3c1490bf19b565",
     "examples/single_turn_cases.json": "2b68cbcb424ec198e648acec54bab712582a00cc016e89d1d790709541bbe640",
-    "human_review.py": "7740c43bb4db5d7ef5f543a10ebcbc442ee2c92f2ba567b5696a62d192041a24",
+    "human_review.py": "76a340f93ee81c3a41f418d2c72738069bacc50745b995dfead7a528624e006c",
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "model_adapter.py": "0fe2fb3e52f5ab2a3112cb4ad197fe0a34b12caa6d4a52d14ac4bd8954c7d92c",
     "NOTICE": "0958fff955b0d792b0128d7728f41a3f8b773eac0ff0e1a0e17b0c942af421f4",
-    "PUBLICATION.md": "cb453a15960b23800604b7d9f720caaa7f1d9bbe626c87f9d283eaac583e9689",
-    "README.md": "7c8ab819eb4bea161bc872a77ab6ea9962579e0b21d4e267e50fef18f3bc3e74",
+    "PUBLICATION.md": "1ec0c58422d9464ddeee92a81db796bd239ef95921aaf7d10f135b07696d4b36",
+    "README.md": "b8d3872c905d6efaf53c36be7934ea3e113cfe580e1b555213152f0209ea8bb4",
     "requirements.txt": "4244fbb5ff904d0462e143ecd23e1221f443812e667e4d17df411f407d5f0418",
     "resources/README.md": "ac934d7b637aa92b5e3f32f4e9460506fc5ce9dfa37702de9c47a6111cd905db",
     "resources/source_catalog.json": "5c433cff3f158327a15156139689f472784ca5abc3b993cd75dfdea139d7f34b",
@@ -179,6 +178,7 @@
     "tests/test_nyha_binding.py": "aeb822aaa779bb29e938bd9d1136d13f30a4acdbad366cbd297cbbb67817d926",
     "tests/test_presentation_quality.py": "afffc120de5d8f630a72cd2fedd4eeaa6a21061aec1677ccd146f87fa39d387b",
     "tests/test_publication.py": "bf927ab5a7753e8ba909b3c472934be0f4d99d057316d2c91bd874f28853c677",
+    "tests/test_publication_handoff.py": "321193c9922d5190e1882702aa6e7df32d2ed25e3ce654906d97665216d3939a",
     "tests/test_release.py": "c7494a6df035a907b61fda52ee07a7f58ff8339c8f75da588e0629d19a5ae2ff",
     "tests/test_release_integrity.py": "ce30dd681a9e2d7ed55afd99e28cc2cf9cf73e59f30a830cbdb3f3f0a7d6a6cd",
     "tests/test_review_ui.cjs": "f68138f491278d347e3f84bde2d51a35b60ce3744e8fd3f91ca4aca0cdb58b6c",
@@ -193,20 +193,25 @@
   "verification": {
     "date": "2026-11-04",
     "offline_python_tests": {
-      "count": 74,
+      "count": 85,
       "status": "pass",
-      "platform": "Reference Linux/Python 3.12.14; network and model transport blocked"
+      "platform": "Reference Linux/Python 3.12.14; model and network transport blocked"
     },
+    "new_handoff_regressions": 11,
     "review_ui": {
       "status": "pass",
       "platform": "Windows, Node.js 24.22.1"
     },
-    "external_files_hash_checked": 50,
-    "runtime_package_versions_checked": 15,
+    "external_resource_verification": {
+      "inherited_from": "provoke-publication-20261104",
+      "file_hashes": 50,
+      "package_versions": 15,
+      "rechecked_in_this_change": false
+    },
     "preflight_authentication_and_service_reachability_tested": false,
-    "existing_protected_files_byte_identical": 45,
-    "python_ast_files_checked": 45,
-    "private_file_scan": "No heuristic secret/private-machine-path/obsolete-cost-field matches in 68 publication files; not a universal secret-detection guarantee",
+    "existing_protected_files_byte_identical": 44,
+    "python_ast_files_checked": 46,
+    "private_file_scan": "No heuristic secret/private-machine-path/obsolete-cost-field matches in 69 publication files; not a universal secret-detection guarantee",
     "actual_generation_calls": 0,
     "actual_tokenizer_calls": 0,
     "actual_retrieval_calls": 0,
@@ -214,8 +219,8 @@
     "fresh_environment_installation_tested": false
   },
   "previous_release": {
-    "tag": "provoke-research-20261104",
-    "commit": "dd8f7a3edaf4113df3283224d2de5dee1b95db21"
+    "tag": "provoke-publication-20261104",
+    "commit": "70c3c8ff2bfb685435f1dd8a0c7db256f2259101"
   },
   "license": "Apache-2.0",
   "calculator_rights": {
@@ -229,5 +234,20 @@
     "Report missing credentials and omitted case paths explicitly; retain configured execution policies",
     "Add offline environment preflight using the existing resource/dependency verifier",
     "Add publication-entry regression tests and refresh publication identities"
+  ],
+  "prior_releases": [
+    {
+      "tag": "provoke-research-20261104",
+      "commit": "dd8f7a3edaf4113df3283224d2de5dee1b95db21"
+    },
+    {
+      "tag": "provoke-publication-20261104",
+      "commit": "70c3c8ff2bfb685435f1dd8a0c7db256f2259101"
+    }
+  ],
+  "publication_handoff_fixes": [
+    "Classify technical/withheld/unavailable review text from actual delivery status; keep blank scores and raw records",
+    "Read model-only synthesis from saved transport trace; regression executes the documentation example",
+    "Report final completed batches correctly at usage/tool limits; preserve all unresolved-state and next-request stops"
   ]
 }

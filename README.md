@@ -6,7 +6,7 @@ Provoke is a single-turn research agent for adult hypertrophic cardiomyopathy (H
 
 ## Research configuration
 
-- Publication release: `provoke-publication-20261104`; previous source snapshot: `provoke-research-20261104`.
+- Publication release: `provoke-publication-20261104-r1`; previous publication: `provoke-publication-20261104`; original source snapshot: `provoke-research-20261104`.
 - Clinical base: adopted F evidence-reading implementation, including NYHA, age, measurement-method and natural genetic-classification binding fixes.
 - Model: `qwen3.7-flash-2026-07-15`, `enable_thinking=false`, temperature `0.2`, top-p `0.95`.
 - Agent actions use native function interfaces. Task understanding and formal synthesis use the existing JSON Schema stages.

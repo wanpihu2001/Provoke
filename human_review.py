@@ -38,9 +38,13 @@ def export_interactive(cases,data,out,seed=20261024,rubric=None):
         for arm in order:
             record=row.get(arm)
             raw=(record.get('answer') if arm=='base' else record.get('delivered_answer')) if isinstance(record,dict) else None
-            available='not_started' if record is None else 'not_delivered' if not isinstance(raw,str) else 'delivered'
-            if arm!='base' and available=='delivered' and record.get('status')=='failed' and not record.get('first_answer'):
-                available='technical_delivery'
+            available='not_started' if record is None else 'not_delivered' if not isinstance(raw,str) or not raw.strip() else 'delivered'
+            if available=='delivered':
+                delivery=(record.get('delivery') or {}).get('status')
+                if arm=='base':technical=record.get('status') not in (None,'completed')
+                elif delivery is not None:technical=delivery not in ('full','research_draft','partial')
+                else:technical=record.get('status') in ('failed','runner_error')
+                if technical:available='technical_delivery'
             raw=raw if isinstance(raw,str) else '';shown=neutral_body(raw)
             aid='R'+str(len(cards)+1).zfill(4);digest=hashlib.sha256(raw.encode()).hexdigest()
             version=versions.get(arm,'same-backbone Base' if arm=='base' else data.get('candidate','current'))
