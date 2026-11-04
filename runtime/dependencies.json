@@ -1,0 +1,91 @@
+{
+  "assets": {
+    "assets_dir": {
+      "path": "/absolute/path/to/Provoke_resources/assets",
+      "files": {
+        "calculator/adult_tool.py": "66ded4f06bc251a639e63d1ebc1b4323de7e29365d64e0df74617b8fc62ca514",
+        "calculator/original/hcm_scd_agent_tool.py": "344c8e3e2ede5d6fa765fb939c30ad2c3b7709ccca693b80d11a7b987930d779",
+        "extracted/PV26-S001.json": "0eada2d4796f0e31e68c5a5f2e05e94613136cbc1392c674b00c97abf3032a61",
+        "extracted/PV26-S002.json": "08a274c7c3df6be24adba82bb5cb2d0315480f9fb12970f9445ac4d2563d9979",
+        "extracted/PV26-S003.json": "caa861fda65067f693e9820f5f69c7ce759cb7b1cd2baff6b0541f2f47d62716",
+        "extracted/PV26-S004.json": "824cef5c466c9d944866fc1c73efc7efaeff19557c272ebb53ac75c1103b40e0",
+        "extracted/PV26-S005.json": "28ad3e62b8dc117af29a302ed1931e5629d31f84ceba176e7c3897d74073e0ec",
+        "extracted/PV26-S006.json": "6a0127bc9f273ef97497ec09a7b6c2567a9a1d0c8c658912368df2007eecd3fc",
+        "extracted/PV26-S007.json": "da2e439afb5331bff08139724000ef4841a55ad266d1b8bd855562c2af4d89f3",
+        "extracted/PV26-S008.json": "1793250822165f3f65f5975103006269e0a92c1e1a9d8c26d1f36da9e5ee71ba",
+        "extracted/PV26-S009.json": "d62a1c72e1bc7fbc4de4850a46a2733479a31c10761ec3c2bacc364425876590",
+        "extracted/PV26-S010.json": "8a32c789d3a11500bb645805c8cb5f9ba85739ade882a070cb239c2c893277ea",
+        "extracted/PV26-S011.json": "00e2432f299dac11c4170a8fde2e08d6b60f8a5fc1b5ad7bda6f6f5b829561f6",
+        "extracted/PV26-S012.json": "ea046d68128dfe5a55d8c4b5afc8d2dba904797fe5aaa37d915a7a4e4cd8cfaa",
+        "extracted/PV26-S013.json": "f5ea7a16f3827d00fbebe0251bbdb4d9c3ff38939e985933a014f745254a1228",
+        "extracted/PV26-S014.json": "746af7cd23bbef33acd9568df482aedd0e703333d56f28d9ceeadca6dd815565",
+        "extracted/PV26-S015.json": "477fd36e9b1bee0af08e77de1dc3260e2a8af0c715f97cb45fe93ce6dd463031",
+        "extracted/PV26-S016.json": "3af5ba4073d606da2538b6770bbc5fb2186c99e42062c99518a9bc025dacf6b8",
+        "extracted/PV26-S017.json": "b61fc0280de7ee755758334b2167f3f3c54382477260473a1ef62f10557aef27",
+        "extracted/PV26-S018.json": "132fb1a617038f01f725d10543ef9abce9c8a66faac163be94433adb12876f52",
+        "extracted/PV26-S019.json": "6017d3e129eab8a5f018c1473cf0382fe2e5fe0b48ed3af8f0a52e31b028d66e",
+        "extracted/PV26-S020.json": "ad8b32ae10c568559274aa573443ef002f0eda2906761803bb998a32056e0eed",
+        "extracted/PV26-S021.json": "7b23aa1e59da6e098be630c1639796359ab905a7eadce806dd4a8e5b472bb9a6",
+        "extracted/PV26-S022.json": "09bbba747285d8883b5f264f1e97594c8a47327741045736ed519d81ff79b8b2",
+        "extracted/PV26-S023.json": "1f9bba17d0c65fa54e8a85d3adf0ae11ff406cc68c219c5a3ef0cad3b66b01e7",
+        "extracted/PV26-S024.json": "b04d30fd80bab77a8df5eaecc5632f81d32d799b71e0c4d84d93ff3ae3f7e070",
+        "extracted/PV26-S025.json": "f2c7328d165caa70dd2c12479210305cb44847ec51cb656c51fdebc6f5f37bad",
+        "extracted/PV26-S026.json": "0b2b1a36e4a8f6e1d81524be4d9e82ff67e9ca6bfb3f4838ef7bdaaf7d3dd6f2",
+        "extracted/PV26-S027.json": "74dac195e76129c65d4c708f3e0f5e45b9183a0c219385169ccafee7719a86bd",
+        "registry.json": "0f3b168140b21439e8111add70c44712f630949a9086eb56b940dfcd890b2f31"
+      }
+    },
+    "index_dir": {
+      "path": "/absolute/path/to/Provoke_resources/index",
+      "files": {
+        "index.json": "6f764f566a70bed493cfdd2b68ce8fa75b460b9334a36ccec8e7453d59d4d216",
+        "manifest.json": "1e269c0e5ad58408cc3b7d8f74275463d10b6a8396ec0a8960d5f47dbf50d455",
+        "vectors.npy": "dbc91a35501f9da73142abae59c6fa0b783c3083b9ffed1c4c1053de38096bf4"
+      }
+    },
+    "encoder_path": {
+      "path": "/absolute/path/to/models/multilingual-e5-small",
+      "files": {
+        "1_Pooling/config.json": "4fef0a7e8c8ee36e74c0fad89bab60ade72324442d43f559ea219bb7c2580710",
+        "2_Normalize/config.json": "cdb09dfca347a56aa2d691744e38d5ad3c7cbc2834e7181272b9a15328b82524",
+        "README.md": "0038de97aee16258cecbad7ffda4b4febd6953e747a00e0ddbc8e6ed241e9c1c",
+        "config.json": "86b060dde794ff01a1a69ae82c9be1e59eff692f3011ec10d4d9f89e65337568",
+        "config_sentence_transformers.json": "6944819bdfe78d196631d48b7d168e62cf3500a970eaddbec7b306ee44094b52",
+        "model.safetensors": "7a77d5da5ee721c7c740e4082447d3026b6521d3eac5edb93edb6aa88f03b7d7",
+        "modules.json": "3d02572a0455b832de67fb8e63a54981bc7e8b46e337c95e917bd8122a533bfd",
+        "sentence_bert_config.json": "3084164002c0bca01b0259c5327123803fce32e660a57feb93184ffead186fc8",
+        "tokenizer.json": "6040ba36e3e2f7b2fa6ae076b69d024a08666bea4c345105a32e542900fcc7e7",
+        "tokenizer_config.json": "33b75086cc783ee5d78cab4dae0762d9cab1c40a8e0feb6e65d60c8d69a6afc1"
+      }
+    },
+    "reranker_path": {
+      "path": "/absolute/path/to/models/bge-reranker-base",
+      "files": {
+        "config.json": "289adf7ada1eb6b4afa7589a48a032d45a076cf2e46dcdb3b4cabc33be14f708",
+        "model.safetensors": "ced967c45fd1902eb92716c9ceeca7c95a936770ea9db611f5a841b926e33fbd",
+        "provoke_model.json": "64767b6d113bcdd11e7cd30aeed5695d25a6aee5236283c0f8d1d7890b8a9fec",
+        "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+        "special_tokens_map.json": "d5469a60db23249c7f8945013d78df30b44b6bf686c6bb4740f4223f77b1b535",
+        "tokenizer.json": "9eb652ac4e40cc093272bbbe0f55d521cf67570060227109b5cdc20945a4489e",
+        "tokenizer_config.json": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+      }
+    }
+  },
+  "versions": {
+    "langchain": "1.4.4",
+    "langchain-core": "1.6.9",
+    "langgraph": "1.2.14",
+    "langgraph-checkpoint": "4.2.0",
+    "langgraph-checkpoint-sqlite": "3.1.1",
+    "pydantic": "2.14.0",
+    "sentence-transformers": "6.1.0",
+    "torch": "2.14.0+cpu",
+    "numpy": "2.5.3",
+    "markdown-it-py": "4.2.0",
+    "transformers": "5.17.0",
+    "scikit-learn": "1.9.1",
+    "tokenizers": "0.23.2",
+    "safetensors": "0.8.0",
+    "scipy": "1.18.1"
+  }
+}

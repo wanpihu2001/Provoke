@@ -1,0 +1,15 @@
+langchain==1.4.4
+langchain-core==1.6.9
+langgraph==1.2.14
+langgraph-checkpoint==4.2.0
+langgraph-checkpoint-sqlite==3.1.1
+pydantic==2.14.0
+sentence-transformers==6.1.0
+torch==2.14.0+cpu
+numpy==2.5.3
+markdown-it-py==4.2.0
+transformers==5.17.0
+scikit-learn==1.9.1
+tokenizers==0.23.2
+safetensors==0.8.0
+scipy==1.18.1

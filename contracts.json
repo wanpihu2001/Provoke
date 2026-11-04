@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "tools": [
+    {
+      "function_schema": {
+        "type": "function",
+        "function": {
+          "name": "search_evidence",
+          "description": "按当前问题检索本地已登记原文，可指定来源；返回原文、定位、覆盖和遗漏。",
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "query"
+            ],
+            "properties": {
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "source_ids": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^PV26-S[0-9]{3}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "function_schema": {
+        "type": "function",
+        "function": {
+          "name": "read_source",
+          "description": "读取已登记来源的指定PDF页原文并保留覆盖限制；页序从1开始。",
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "pdf_pages"
+            ],
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "pattern": "^PV26-S[0-9]{3}$"
+              },
+              "pdf_pages": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600,
+                "description": "本轮需要的相关内容焦点；已保存页面可重新选段，不重复取得原页。"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "function_schema": {
+        "type": "function",
+        "function": {
+          "name": "calculate_adult",
+          "description": "Adult HCM Risk-SCD 5-year estimate, age >=16. Use only when this calculation is needed, with verified scalar facts and resolved provenance, units and conflicts. Unknown is null, never false. Engineering limits return engineering_stop. No pediatric routing and no automatic ICD recommendation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "age_years": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Age at evaluation in years; ESC adult threshold is 16."
+              },
+              "max_wall_thickness_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Adult maximum LV wall thickness (mm); not used in pediatric formula."
+              },
+              "la_diameter_mm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Adult LA anteroposterior diameter (mm), not LA volume."
+              },
+              "lvot_gradient_mmhg": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Max LVOT gradient at rest or Valsalva (mmHg), NOT exercise-only gradient."
+              },
+              "family_history_scd": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "HCM Risk-SCD reference-tool definition: sudden cardiac death in a first-degree relative <40 years (with or without known HCM), or sudden cardiac death in a first-degree relative at any age with confirmed HCM. Caller must verify; unknown is null."
+              },
+              "nsvt": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "At least 3 consecutive ventricular beats at >=120 bpm lasting <30 seconds on Holter monitoring (minimum 24 hours) at/prior to evaluation; caller confirms evidence."
+              },
+              "unexplained_syncope": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "History of unexplained syncope at/before evaluation, after excluding a neurocardiogenic or other established explanation; caller confirms definition."
+              },
+              "prior_cardiac_arrest_or_sustained_vt_vf": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Program summary of separately verified prior cardiac arrest, sustained VT and VF histories. False requires all three negative with adequate historical coverage and no conflict; absence of arrest does not imply absence of VF. Multiple source spans may support the summary. Unknown remains null."
+              },
+              "syndromic_or_metabolic_hcm": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Syndromic/metabolic HCM (e.g. RASopathy/Fabry); must be explicitly false."
+              },
+              "competitive_athlete": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Elite/competitive athlete; neither ESC model should be used if true."
+              },
+              "prior_septal_reduction": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Previous surgical myectomy or alcohol septal ablation; this tool conservatively withholds prediction if true."
+              },
+              "lvef_percent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Optional decision modifier, ejection fraction in percent. NOT included in model equation."
+              },
+              "lv_apical_aneurysm": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Optional additional clinical risk marker, not in either equation."
+              },
+              "extensive_lge_gte15pct": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Optional CMR marker, LGE >=15% of LV mass; not in either equation."
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ],
+  "argument_context": {
+    "storage": "sidecar_event_not_forwarded_as_scalar_calculator_arguments",
+    "required_per_clinical_argument": [
+      "field",
+      "status",
+      "value",
+      "origin",
+      "message_index_or_report_location",
+      "quote",
+      "unit",
+      "measurement_condition"
+    ],
+    "statuses": [
+      "known",
+      "unknown",
+      "conflict"
+    ],
+    "origins": [
+      "user_statement",
+      "report_transcription",
+      "user_correction"
+    ],
+    "policy": "Only known non-conflicting clinically appropriate values enter calculator; unknown remains null/omitted. No conversion of inference to confirmed fact."
+  },
+  "required_trace_fields": [
+    "call_id",
+    "tool_name",
+    "tool_version",
+    "arguments",
+    "argument_context",
+    "raw_result",
+    "status",
+    "elapsed_seconds",
+    "entered_final_context"
+  ],
+  "retrieval_result_fields": [
+    "status",
+    "evidence",
+    "coverage",
+    "omitted",
+    "error"
+  ],
+  "retrieval_evidence_fields": [
+    "source_id",
+    "evidence_id",
+    "original_text",
+    "pdf_pages",
+    "source_sha256",
+    "correction_refs"
+  ],
+  "retrieval_statuses": [
+    "ok",
+    "empty",
+    "failed",
+    "partial"
+  ],
+  "retrieval_result_schema": "contracts/retrieval_result.schema.json",
+  "note": "Input/output contracts are frozen; new retrieval executor and end-to-end Agent are not yet implemented."
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "D068",
+    "question": "HCM先证者只检出一个意义未明变异，其无症状成年妹妹希望先做该位点检测，若阴性便不再做心电图和超声；家系中另有一位已确诊HCM的成年叔叔。怎样区分为澄清变异意义所做的家系共分离研究与用于判断患病风险的级联检测，本次家系检查应如何安排？",
+    "classification": "VUS",
+    "source": "unchanged synthetic development question"
+  },
+  {
+    "id": "D073",
+    "question": "成人室间隔13毫米，未发现明确负荷原因，基因检测报告一个肌小节基因意义未明变异。这个结果对HCM诊断有多大帮助，目前应怎样表述诊断？",
+    "classification": "VUS",
+    "source": "unchanged synthetic development question"
+  },
+  {
+    "id": "D196",
+    "question": "HCM先证者的原“可能致病”变异被实验室下调为意义未明，部分成年家属此前因靶向阴性停止了筛查。这种变异重分类后，原来停止筛查的家属应怎样重新安排随访？",
+    "classification": "VUS",
+    "source": "unchanged synthetic development question"
+  },
+  {
+    "id": "PAT050",
+    "question": "家里有人确诊肥厚型心肌病，致病变异也查清了。其他没症状的成年近亲要不要筛查，先查基因还是心电图、彩超？",
+    "classification": "P",
+    "source": "unchanged synthetic development question"
+  },
+  {
+    "id": "PAT051",
+    "question": "成年家属筛查时，查出家里已知的肥厚型心肌病致病变异，心电图正常，彩超最大壁厚12毫米。这就算已经患病了吗？",
+    "classification": "P",
+    "source": "unchanged synthetic development question"
+  },
+  {
+    "id": "PAT052",
+    "question": "成人体检发现室间隔13毫米，基因报告写着“意义未明变异”，外院病历写“疑似肥厚型心肌病”。这个基因结果该怎么理解，目前够确诊吗，还需要怎样确认？",
+    "classification": "VUS",
+    "source": "unchanged synthetic development question"
+  },
+  {
+    "id": "PAT067",
+    "question": "我46岁，已经确诊肥厚型心肌病，基因报告检出MYH7致病变异。“致病”是不是也意味着猝死风险很高，讨论要不要装ICD时，这份基因结果应该占多大分量？",
+    "classification": "P",
+    "source": "unchanged synthetic development question"
+  }
+]

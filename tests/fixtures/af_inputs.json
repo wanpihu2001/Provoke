@@ -1,0 +1,158 @@
+[
+  {
+    "case": {
+      "id": "af_original",
+      "conversation_id": "af_original",
+      "patient_id": "af_original_patient",
+      "audience": "doctor",
+      "question": "我是心内科医生。患者现在63岁，41岁时首次确诊HCM，病历支持肌节相关病因。他没有既往房颤记录，最近几次心电图为窦律；超声胸骨旁长轴切面测得左房前后径47毫米，窦律时NYHA为III级。他担心以后房颤，想知道是否有可用的五年预测方法，以及算出的结果会怎样影响监测，而不是直接用来决定抗凝。应如何评估并解释？",
+      "turn_number": 1,
+      "test_kind": "natural_consultation"
+    },
+    "extraction": {
+      "facts": [
+        {
+          "field": "age_years",
+          "value": "63",
+          "unit": "years",
+          "status": "known",
+          "span_id": "input_1:span2:part1",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "age_at_diagnosis_years",
+          "value": "41",
+          "unit": "years",
+          "status": "known",
+          "span_id": "input_1:span2:part2",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "la_diameter_mm",
+          "value": "47",
+          "unit": "mm",
+          "status": "known",
+          "span_id": "input_1:span4:part1",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "nyha_class",
+          "value": "III",
+          "unit": "class",
+          "status": "known",
+          "span_id": "input_1:span4:part2",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "prior_af",
+          "value": "false",
+          "unit": null,
+          "status": "known",
+          "span_id": "input_1:span3:part1",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "hcm_diagnosis",
+          "value": "true",
+          "unit": null,
+          "status": "known",
+          "span_id": "input_1:span2:part2",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "la_diameter_method",
+          "value": "超声胸骨旁长轴切面",
+          "unit": null,
+          "status": "known",
+          "span_id": "input_1:span4:part1",
+          "update": "new",
+          "treatment_phase": null
+        }
+      ]
+    }
+  },
+  {
+    "case": {
+      "id": "af_paraphrase",
+      "conversation_id": "af_paraphrase",
+      "patient_id": "af_paraphrase_patient",
+      "audience": "doctor",
+      "question": "我是心内科医生，想为一名患者评估未来五年新发房颤的风险，并据此安排监测。他目前63岁，首次确诊HCM是在41岁，病历支持肌节相关病因。既往没有房颤，近几次心电图都为窦性心律；窦律状态下心功能分级记为NYHA Ⅲ级。超声从胸骨旁长轴切面测量，左房前后径为47毫米。有哪些可用的个体预测方法，这次计算应怎样解释？也请说明这种房颤预测为什么不能直接作为启动抗凝的依据。",
+      "turn_number": 1,
+      "test_kind": "natural_consultation"
+    },
+    "extraction": {
+      "facts": [
+        {
+          "field": "age_years",
+          "value": "63",
+          "unit": "years",
+          "status": "known",
+          "span_id": "input_1:span2:part1",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "age_at_diagnosis_years",
+          "value": "41",
+          "unit": "years",
+          "status": "known",
+          "span_id": "input_1:span2:part2",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "la_diameter_mm",
+          "value": "47",
+          "unit": "mm",
+          "status": "known",
+          "span_id": "input_1:span5:part2",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "nyha_class",
+          "value": "III",
+          "unit": "class",
+          "status": "known",
+          "span_id": "input_1:span4",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "prior_af",
+          "value": "false",
+          "unit": null,
+          "status": "known",
+          "span_id": "input_1:span3:part1",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "hcm_diagnosis",
+          "value": "true",
+          "unit": null,
+          "status": "known",
+          "span_id": "input_1:span2:part2",
+          "update": "new",
+          "treatment_phase": null
+        },
+        {
+          "field": "la_diameter_method",
+          "value": "超声从胸骨旁长轴切面测量",
+          "unit": null,
+          "status": "known",
+          "span_id": "input_1:span5:part1",
+          "update": "new",
+          "treatment_phase": null
+        }
+      ]
+    }
+  }
+]

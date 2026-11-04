@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {blankReview,validateReview,descriptiveMeans}=require('../review_ui.js');
+const ids=['accuracy','completeness','usefulness','safety','clarity','conciseness','empathy'];
+const rubric={version:'v1',status:'fixed',levels:[1,2,3,4,5].map(value=>({value,label:String(value)})),means:{content:ids.slice(0,4),communication:ids.slice(4),overall:ids}};
+const dataset={dataset_id:'offline',rubric,metrics:ids.map(id=>({id})),cards:[{answer_id:'r1',question_number:1,question:'q',reports:[{text:'OFFLINE_REPORT'}],audience:'doctor',text:'a',answer_sha256:'sha',version_ref:'v'}]};
+const value=blankReview(dataset,'reviewer');assert.deepEqual(Object.values(value.answers[0].scores),ids.map(()=>null));assert.equal(descriptiveMeans(value.answers[0].scores,rubric).overall,null);validateReview(value,dataset);
+value.answers[0].scores=Object.fromEntries(ids.map((id,i)=>[id,i<4?4:3]));validateReview(value,dataset);assert.deepEqual(descriptiveMeans(value.answers[0].scores,rubric),{content:4,communication:3,overall:25/7});
+const copy=JSON.parse(JSON.stringify(value));copy.answers[0].scores.accuracy=0;assert.throws(()=>validateReview(copy,dataset));assert.equal(descriptiveMeans(copy.answers[0].scores,rubric).overall,null);
+const altered=blankReview(dataset,'reviewer');altered.rubric.status='tampered';assert.equal(dataset.rubric.status,'fixed');assert.throws(()=>validateReview(altered,dataset));
+copy.answers[0].scores.accuracy=4;copy.answers[0].scores.eighth=4;assert.throws(()=>validateReview(copy,dataset));
+const other=JSON.parse(JSON.stringify(value));other.answers[0].version_ref='wrong';assert.throws(()=>validateReview(other,dataset));
+const changedInput=blankReview(dataset,'reviewer');changedInput.answers[0].reports[0].text='OTHER_REPORT';assert.equal(dataset.cards[0].reports[0].text,'OFFLINE_REPORT');assert.throws(()=>validateReview(changedInput,dataset));
+console.log('Seven-dimension blank, round trip, means and identity checks passed.');

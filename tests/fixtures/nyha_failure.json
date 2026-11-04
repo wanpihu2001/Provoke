@@ -1,0 +1,18 @@
+{
+  "question": "我是心内科医生。患者现在63岁，41岁时首次确诊HCM，病历支持肌节相关病因。他没有既往房颤记录，最近几次心电图为窦律；超声胸骨旁长轴切面测得左房前后径47毫米，窦律时NYHA为III级。他担心以后房颤，想知道是否有可用的五年预测方法，以及算出的结果会怎样影响监测，而不是直接用来决定抗凝。应如何评估并解释？",
+  "original_extraction_fact": {
+    "subject_id": "new_af_patient",
+    "field": "nyha_class",
+    "value": "III",
+    "unit": "class",
+    "date": null,
+    "condition": null,
+    "status": "known",
+    "source_id": "input_1",
+    "quote": "窦律时NYHA为III级",
+    "span_id": "input_1:span4:part2",
+    "update": "new",
+    "treatment_phase": null,
+    "modality": null
+  }
+}
