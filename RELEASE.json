@@ -124,7 +124,7 @@
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "NOTICE": "0958fff955b0d792b0128d7728f41a3f8b773eac0ff0e1a0e17b0c942af421f4",
     "PUBLICATION.md": "6328a692360ec645c0a71779921884e2453f468841804d4cc6b5081258e0be93",
-    "README.md": "d9371bb1cc22f2c758586cc6552ead880be53a13a5573009c0021e1684e0bac2",
+    "README.md": "647c82918a24d197a8ee96e6fd881bd6f4a692c5e17f03ff7d2f29095c8ad053",
     "agent.py": "594cd99660d97625a7ad758b9f150d2029cc7f8967b5cb8d2ffbfbf01bbd09b7",
     "backend.py": "e68aed206ae0b897e6ed293a93ccd3a07f724f63d5a681b1b8b1806394928dbd",
     "clinical_context.py": "321c70c3ac13941bf91be5cdf9c3bc5f1c4bc5ad19c79af0ed6e36bb16adf093",
@@ -313,5 +313,22 @@
     "counter_contract_checked": true,
     "real_local_resources_with_simulated_provider_checked": true,
     "medical_quality_certified": false
+  },
+  "local_live_validation": {
+    "source_commit": "b1cdff435553a86f909ae5b1cb39dee9c52f8a19",
+    "consultations": 3,
+    "technical_batch_status": "complete",
+    "cli_exit_code": 0,
+    "model_requests": 19,
+    "actual_usage_tokens": 308502,
+    "response_status_counts": {
+      "completed": 2,
+      "degraded": 1
+    },
+    "source_unchanged_during_run": true,
+    "pending_requests": 0,
+    "unknown_usage_calls": 0,
+    "medical_quality_certified": false,
+    "post_validation_changes": "Documentation of retained limitations and release validation metadata only; no runtime/medical logic changed."
   }
 }

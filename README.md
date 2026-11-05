@@ -84,6 +84,8 @@ Reported-variant interpretation does not independently reclassify a variant. Pro
 
 Integration testing has observed important interpretation errors, including inappropriate extension of family screening conclusions from pathogenic/likely pathogenic variants to a VUS, and unsupported conversion of missing patient information into negative findings. These remain known limitations; the adult grounding and command-line fixes do not resolve them. A valid calculation, successful tool call or legal reference identifier does not certify the discussion that follows.
 
+Local setup validation also retained overly categorical ICD conclusions based on a low model estimate and additional conditions in AF anticoagulation discussion. These are answer-interpretation limitations, not repaired by the installation revision. Technical completion and faithful use of a calculated number must be assessed separately from the treatment discussion.
+
 ## License
 
 Original Provoke code, including the project-authored frozen calculator implementation, is licensed under [Apache License 2.0](LICENSE). Copyright and attribution information is in [NOTICE](NOTICE). External medical sources, model weights and separately installed dependencies retain their respective terms.
