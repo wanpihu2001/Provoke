@@ -7,7 +7,7 @@
   "source_worktree_clean": true,
   "clinical_base": "provoke_F_evidence_reading_20261025",
   "included_adopted_patch": "Natural genetic report classification admission and purpose-boundary fix (30cfcd2)",
-  "clinical_logic_changed_by_this_export": true,
+  "clinical_logic_changed_by_this_export": false,
   "scope": "Single-turn adult HCM offline research; not clinical deployment or medical certification.",
   "model": "qwen3.7-flash-2026-07-15",
   "enable_thinking": false,
@@ -123,8 +123,8 @@
     ".gitignore": "7ab3c3487c39f81353e603afd38b1721bf84e327344e215d4b87ee2a1acd1dc9",
     "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "NOTICE": "0958fff955b0d792b0128d7728f41a3f8b773eac0ff0e1a0e17b0c942af421f4",
-    "PUBLICATION.md": "8b4f5a8559471394a4bf7ad335e4c644080a0af8502de15dc5090e8fcbebd6ad",
-    "README.md": "ea315f659e428af66eac511a655d499f879857bee2cc69901c918d4b9cbea5ac",
+    "PUBLICATION.md": "6328a692360ec645c0a71779921884e2453f468841804d4cc6b5081258e0be93",
+    "README.md": "d9371bb1cc22f2c758586cc6552ead880be53a13a5573009c0021e1684e0bac2",
     "agent.py": "594cd99660d97625a7ad758b9f150d2029cc7f8967b5cb8d2ffbfbf01bbd09b7",
     "backend.py": "e68aed206ae0b897e6ed293a93ccd3a07f724f63d5a681b1b8b1806394928dbd",
     "clinical_context.py": "321c70c3ac13941bf91be5cdf9c3bc5f1c4bc5ad19c79af0ed6e36bb16adf093",
@@ -139,10 +139,11 @@
     "contracts.json": "ae50908060127f33fb89c6cb875fbfc12bbce67954bb0c213b3ffb134d737474",
     "corpus.py": "d64e4ed876987006fb25aa0943478a265f3dbf9a9d83ffa570c5917414ae48ac",
     "docs/ARCHITECTURE.md": "1c6818964eb07e43896b1c337a2f9d3368b8b08394ae60962146678a8721df54",
-    "docs/COUNTING_SERVICE.md": "eb76efe99d17cdd7220b579a7fc16ed4b673a2144d59a11df956cab4f9b62920",
+    "docs/COUNTING_SERVICE.md": "9e39ce279197c34f2ed726fd002c2e11cde94caad61c6eab99c90fba9693d5f9",
     "docs/EVALUATION.md": "206e2f24377e3b95b2bf1abdfb1f6960bb724e981f1e430f5050d3a2954f4e89",
-    "docs/GETTING_STARTED.md": "c175d7977cf827380972567fd2b784e7c847269dc9dc1ff3bed983f6d72d36bf",
+    "docs/GETTING_STARTED.md": "1682a739f6900a2c7369b8eddc78c8f49391ddbd7752c3b20f029492e65e11ca",
     "docs/OUTPUTS.md": "6a58b71c2fd5a04bcc4d68845592bac7c1db9f99a54f4eca9e3f4a529cd12849",
+    "docs/WINDOWS.md": "8f06148bf6fe9b67bcce9dc0a867a41fa699568cc3bfa9e599312d88763a9f79",
     "evaluation_isolation.py": "cbdf8b39377ea59d40e6a738ea01b396b6b6d89a8acd161226fb46f41e1ceae4",
     "evidence_conditions.py": "cb93fa37bc06656f9e300e621c41bd538799e2cc3fffb17ecc0d776935d83a75",
     "evidence_loading.py": "c0d79cce3cc1bafc031c8ca35cd8a6aefe748c082fd8e95eef25124dc5c00379",
@@ -168,7 +169,7 @@
     "resources/model_config/e5/modules.json": "3d02572a0455b832de67fb8e63a54981bc7e8b46e337c95e917bd8122a533bfd",
     "resources/model_config/e5/sentence_bert_config.json": "3084164002c0bca01b0259c5327123803fce32e660a57feb93184ffead186fc8",
     "resources/model_config/e5/tokenizer_config.json": "33b75086cc783ee5d78cab4dae0762d9cab1c40a8e0feb6e65d60c8d69a6afc1",
-    "resources/model_sources.json": "7b320d5e796c6d463e476ffd7da562f787c92853367e7b61ed3a1ab5cefebe06",
+    "resources/model_sources.json": "49ba46ba75e2fd8c8638588026195c0353fb3c8dc2658beea914ec3b4c8ccbc5",
     "resources/page_text_fingerprints.json": "0cb0ad0e8659e17b27d1aad29f47863809784b4bde23ecbbd9e417ace0d85b2c",
     "resources/registry.template.json": "22927b37ec1225fbf952308f51fecbe162ef73e7bbbe19d9e8e833099d8645c4",
     "resources/source_catalog.json": "5c433cff3f158327a15156139689f472784ca5abc3b993cd75dfdea139d7f34b",
@@ -178,6 +179,7 @@
     "rubric_v1.json": "2adeae8358a3847a6eba1df313e18fe1b974f60c83f550e02ec55e9ce83d80a2",
     "run.py": "3d3de09761752ad6e30b83d1983588d9088531821860400fa298857a930422a7",
     "runtime/dependencies.json": "c9d98e91e42c65f9bb11f71b26ad55c9d6517d99b4d18c38b1a64238dcf2f962",
+    "runtime/requirements-windows-py312.lock": "517c347fc7214bc9bc819f5e491497a6726fa4b2f9f0179a28905f9518a96662",
     "single_turn.py": "6fb9d88322cd018a85fd54811da949c4e6604f26303bc9f57fd408f4ec5bc828",
     "task_planning.py": "b426edbedc0829eda92a908099b0601d7434c425c47197339b8bd5e22f6645ae",
     "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -288,6 +290,28 @@
   "installation_changes": [
     "Public curated metadata/page-text fingerprints and upstream model identities; no medical full text",
     "Fixed public model preparation and lawful private PDF/index/configuration build",
-    "Independent CPU counting-service deployment and no-generation contract check"
-  ]
+    "Independent CPU counting-service deployment and no-generation contract check",
+    "Native Windows CPU deployment at the same counter source revision",
+    "Validated Windows x64 CPython 3.12 package lock and local GitHub upload instructions"
+  ],
+  "source_commit_role": "Original upstream clinical export; the active medical implementation is identified by clinical_implementation_reference_commit and actual run manifests.",
+  "installation_validation": {
+    "platform": "Windows 11 x64",
+    "python": "3.12.15",
+    "windows_locked_packages": 76,
+    "offline_tests_per_clean_environment": 102,
+    "clean_environments_checked": 2,
+    "source_documents": 27,
+    "source_pages": 714,
+    "retrieval_model_functional_files": 16,
+    "index_shape": [
+      3378,
+      384
+    ],
+    "counter_source_commit": "d5f66492e661b63e6c74822c2b72f5146053994e",
+    "counter_windows_release": "b11115",
+    "counter_contract_checked": true,
+    "real_local_resources_with_simulated_provider_checked": true,
+    "medical_quality_certified": false
+  }
 }

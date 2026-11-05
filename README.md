@@ -6,7 +6,7 @@ Provoke is a single-turn research agent for adult hypertrophic cardiomyopathy (H
 
 ## Research configuration
 
-- Prepared installation revision: `provoke-publication-20261105-resources`, on `release/resource-setup-20261105`. It is not yet a release tag: the final full local-resource rebuild check remains pending. The clinical implementation remains frozen at `provoke-publication-20261105`; all earlier tags are retained.
+- Installation release: `provoke-publication-20261105-resources`. The clinical implementation remains frozen at `provoke-publication-20261105`; all earlier tags are retained.
 - Clinical base: adopted F evidence-reading implementation, including NYHA, age, measurement-method and natural genetic-classification binding fixes.
 - Model: `qwen3.7-flash-2026-07-15`, `enable_thinking=false`, temperature `0.2`, top-p `0.95`.
 - Agent actions use native function interfaces. Task understanding and formal synthesis use the existing JSON Schema stages.
@@ -18,6 +18,8 @@ Version provenance and file hashes are in `RELEASE.json`. The clinical freeze in
 
 The reference environment is Linux with Python 3.12.14 and CPU PyTorch. Use the recorded versions in `requirements.txt`. Node.js is needed only for the review-interface test.
 
+For native Windows/PowerShell, follow [First consultation on Windows](docs/WINDOWS.md), including the validated Python 3.12 package lock and fixed upstream CPU counter. The Linux commands below remain available for that platform.
+
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
@@ -28,6 +30,8 @@ node tests/test_review_ui.cjs
 ```
 
 Offline tests block model/counting/network access. They cover graph entry, binding, registered calculations, delivery, SQLite reread, isolation and budget behavior with simulated services. A passing test suite is an engineering result, not a clinical validation result. The reference-runtime checks do not replace testing a fresh installation on another platform.
+
+Local Windows installation checks used CPython 3.12.15 and the recorded 76-package lock: both clean environments passed 102 offline tests. All 27 registered PDFs/714 extracted pages and 16 retrieval-model functional files were verified, and the full local index was rebuilt. The native counter and an explicitly simulated-provider run also exercised real local retrieval/counting, the registered entry, delivery and database reread. These installation checks do not establish medical answer quality; the original clinical limitations below remain.
 
 ## Prepare resources and configuration
 

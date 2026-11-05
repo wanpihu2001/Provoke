@@ -1,5 +1,7 @@
 # CPU counting service
 
+Native Windows/PowerShell deployment uses the verified upstream CPU binary at the same source commit; see [WINDOWS.md](WINDOWS.md). The source-build instructions below describe Linux.
+
 Provoke uses the native llama.cpp `/apply-template` and `/tokenize` endpoints for approximate input estimates. It does not use this service to generate clinical answers. The cloud model remains `qwen3.7-flash-2026-07-15`; the counter uses the recorded Qwen3.5-9B GGUF/tokenizer/template. Do not substitute another tokenizer or omit tool definitions just to make counting pass.
 
 Upstream contracts: [llama.cpp server at the recorded commit](https://github.com/ggml-org/llama.cpp/blob/d5f66492e661b63e6c74822c2b72f5146053994e/tools/server/README.md). Model source: [bartowski/Qwen_Qwen3.5-9B-GGUF](https://huggingface.co/bartowski/Qwen_Qwen3.5-9B-GGUF). Exact revisions, sizes, digests and licenses are in `resources/model_sources.json`.

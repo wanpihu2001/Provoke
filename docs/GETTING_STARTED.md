@@ -1,5 +1,7 @@
 # First consultation
 
+For native Windows/PowerShell, use [First consultation on Windows](WINDOWS.md). The steps below are the Linux/Bash path.
+
 The clinical implementation remains frozen at `provoke-publication-20261105`. This setup procedure adds resource acquisition, a local resource build and a separate counting service. It does not change medical rules, prompts, formulas or recovery. Run the commands from the repository root in Bash on Linux. No model API call is made until the final consultation command.
 
 ## 1. Install the recorded environment
@@ -51,6 +53,8 @@ python -B tools/prepare_models.py --cache /external/provoke-download-cache --out
 ```
 
 The cache contains public model files only. The Hub client handles its transport/cache operations; these are unrelated to the Agent's action-recovery policy. Existing cache files are still checked before use. An interrupted or invalid file is not a valid model; retain the failure and obtain a verified file before proceeding. A new output name avoids overwriting a failed build.
+
+If the Hub transport stalls on your network, the same pinned files can be obtained through the upstream web download route. For each entry in `resources/model_sources.json`, the fixed URL is `https://huggingface.co/<repo>/resolve/<revision>/<filename>`. Store complete files as `<cache>/<revision>/<filename>`, then pass that cache to `prepare_models.py`; this works for retrieval preparation and `--counter-only`. The tool still checks size and identity before loading or copying any file. Keep incomplete attempts separate, and do not change the recorded revision or hashes to accept them. No clinical API credential is needed for these downloads.
 
 ## 4. Deploy the counter
 
