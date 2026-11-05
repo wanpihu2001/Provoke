@@ -435,7 +435,13 @@ def execute(name: str, smoke=False, resume=False, config_path=None, cases_path=N
     return target
 
 
-if __name__ == '__main__':
+def batch_exit_code(target):
+    """A readable, fully completed batch succeeds; medical quality is evaluated separately."""
+    saved = json.loads((Path(target) / 'results.json').read_text(encoding='utf-8'))
+    return 0 if saved.get('status') == 'complete' else 1
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--name')
     parser.add_argument('--config', help='Independent config and run ledger; never overwrites the frozen config')
@@ -446,7 +452,14 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.record_git:
         record_git(ROOT)
+        return 0
     elif args.name:
-        print(execute(args.name, args.smoke, args.resume,args.config,args.cases))
+        target = execute(args.name, args.smoke, args.resume,args.config,args.cases)
+        print(target)
+        return batch_exit_code(target)
     else:
         parser.error('--name or --record-git is required')
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

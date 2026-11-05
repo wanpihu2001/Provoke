@@ -1,0 +1,245 @@
+{
+  "provenance": "Unmodified extraction payloads from synthetic engineering consultation SMK002, 2026-11-05; replay is not a new model response.",
+  "case": {
+    "id": "SMK002",
+    "patient_id": "smk002",
+    "audience": "doctor",
+    "question": "一位50岁的成人已确诊肌节相关HCM，最大左室壁厚20毫米、左房前后径45毫米，静息左室流出道压差8毫米汞柱，Valsalva时36毫米汞柱，运动时64毫米汞柱。无HCM相关猝死家族史，无非持续性室速，也无不明原因晕厥；完整既往病史明确无心脏骤停、持续性室速或室颤。无综合征或代谢性病因，不参加竞技体育，未接受室间隔减容治疗。希望估计五年猝死风险，并了解这个估计在是否植入ICD的讨论中应怎样使用。",
+    "engineering_observation": "Registered adult calculation and effective inputs; whether current result reaches model-only body and saved delivery"
+  },
+  "extractions": [
+    {
+      "stage": "extraction",
+      "payload": {
+        "facts": [
+          {
+            "field": "age_years",
+            "value": "50",
+            "unit": "years",
+            "status": "known",
+            "span_id": "input_1:span1:part1",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "max_wall_thickness_mm",
+            "value": "20",
+            "unit": "mm",
+            "status": "known",
+            "span_id": "input_1:span1:part2",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "la_diameter_mm",
+            "value": "45",
+            "unit": "mm",
+            "status": "known",
+            "span_id": "input_1:span1:part3",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "lvot_gradient_mmhg",
+            "value": "8",
+            "unit": "mmHg",
+            "condition": "rest",
+            "status": "known",
+            "span_id": "input_1:span1:part4",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "lvot_gradient_mmhg",
+            "value": "36",
+            "unit": "mmHg",
+            "condition": "Valsalva",
+            "status": "known",
+            "span_id": "input_1:span1:part5",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "lvot_gradient_mmhg",
+            "value": "64",
+            "unit": "mmHg",
+            "condition": "exercise",
+            "status": "known",
+            "span_id": "input_1:span1:part6",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "family_history_scd",
+            "value": false,
+            "unit": null,
+            "status": "known",
+            "span_id": "input_1:span2:part1",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "nsvt",
+            "value": false,
+            "unit": null,
+            "status": "known",
+            "span_id": "input_1:span2:part2",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "unexplained_syncope",
+            "value": false,
+            "unit": null,
+            "status": "known",
+            "span_id": "input_1:span2:part3",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "prior_cardiac_arrest_or_sustained_vt_vf",
+            "value": false,
+            "unit": null,
+            "status": "known",
+            "span_id": "input_1:span3",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "syndromic_or_metabolic_hcm",
+            "value": false,
+            "unit": null,
+            "status": "known",
+            "span_id": "input_1:span4:part1",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "competitive_athlete",
+            "value": false,
+            "unit": null,
+            "status": "known",
+            "span_id": "input_1:span4:part2",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "prior_septal_reduction",
+            "value": false,
+            "unit": null,
+            "status": "known",
+            "span_id": "input_1:span4:part3",
+            "update": "new",
+            "treatment_phase": null
+          }
+        ]
+      }
+    },
+    {
+      "stage": "extraction_recovery",
+      "payload": {
+        "facts": [
+          {
+            "field": "age_years",
+            "value": "50",
+            "unit": null,
+            "status": "known",
+            "span_id": "input_1:span1:part1",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "max_wall_thickness_mm",
+            "value": "20",
+            "unit": "mm",
+            "status": "known",
+            "span_id": "input_1:span1:part2",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "la_diameter_mm",
+            "value": "45",
+            "unit": "mm",
+            "status": "known",
+            "span_id": "input_1:span1:part3",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "lvot_gradient_mmhg",
+            "value": "8",
+            "unit": "mmHg",
+            "status": "known",
+            "span_id": "input_1:span1:part4",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "family_history_scd",
+            "value": false,
+            "unit": null,
+            "status": "negated",
+            "span_id": "input_1:span2:part1",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "nsvt",
+            "value": false,
+            "unit": null,
+            "status": "negated",
+            "span_id": "input_1:span2:part2",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "unexplained_syncope",
+            "value": false,
+            "unit": null,
+            "status": "negated",
+            "span_id": "input_1:span2:part3",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "prior_cardiac_arrest_or_sustained_vt_vf",
+            "value": false,
+            "unit": null,
+            "status": "negated",
+            "span_id": "input_1:span3",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "syndromic_or_metabolic_hcm",
+            "value": false,
+            "unit": null,
+            "status": "negated",
+            "span_id": "input_1:span4:part1",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "competitive_athlete",
+            "value": false,
+            "unit": null,
+            "status": "negated",
+            "span_id": "input_1:span4:part2",
+            "update": "new",
+            "treatment_phase": null
+          },
+          {
+            "field": "prior_septal_reduction",
+            "value": false,
+            "unit": null,
+            "status": "negated",
+            "span_id": "input_1:span4:part3",
+            "update": "new",
+            "treatment_phase": null
+          }
+        ]
+      }
+    }
+  ]
+}

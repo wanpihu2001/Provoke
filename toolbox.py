@@ -122,7 +122,7 @@ _LABELS = {
     "unexplained_syncope": r"(?:不明原因|原因不明|无法解释)(?:的)?晕厥|unexplained\s+syncope|(?:没有|从未(?:发生)?|否认|无)\s*(?:过)?晕厥|\bno\s+syncope",
     "prior_cardiac_arrest_or_sustained_vt_vf": r"心脏骤停|心搏骤停|(?<!非)持续性(?:室速|VT|室性心律失常)|室颤|(?<![A-Za-z])VF(?![A-Za-z])|cardiac\s+arrest|(?<!non-)sustained\s+VT|ventricular\s+fibrillation",
     "syndromic_or_metabolic_hcm": r"综合征(?:性)?|代谢(?:性|病)|syndromic|metabolic|Fabry|RASopathy",
-    "competitive_athlete": r"竞技运动员|竞技训练|竞技(?:运动|活动|比赛)|竞赛运动员|精英运动员|competitive\s+athlete|elite\s+athlete",
+    "competitive_athlete": r"竞技运动员|竞技训练|竞技(?:运动|体育|活动|比赛)|竞赛运动员|精英运动员|competitive\s+athlete|elite\s+athlete",
     "prior_septal_reduction": r"室间隔减容|室间隔切除|酒精消融|化学消融|septal\s+reduction|myectomy|septal\s+ablation",
     "lv_apical_aneurysm": r"心尖(?:部)?室壁瘤|apical\s+aneurysm",
     "extensive_lge_gte15pct": r"广泛(?:的)?LGE|广泛(?:的)?延迟强化|extensive\s+LGE|LGE\s*(?:≥|>=)\s*15\s*%",
@@ -191,7 +191,7 @@ def clinical_literal(field, text):
         text = re.sub(r'未(?:做|行)(?:过)?(?=\s*(?:室间隔减容(?:治疗)?|室间隔切除(?:术)?|酒精消融(?:治疗|术)?))', '未接受', text)
     if field == 'competitive_athlete':
         text = re.sub(r'非(?=竞技运动员|竞赛运动员|精英运动员)', '不是', text)
-        text = re.sub(r'(?:不|未)(?:参加|参与|从事|进行)(?=\s*竞技(?:运动|活动|比赛|训练))', '没有', text)
+        text = re.sub(r'(?:不|未)(?:参加|参与|从事|进行)(?=\s*竞技(?:运动|体育|活动|比赛|训练))', '没有', text)
     return text
 
 

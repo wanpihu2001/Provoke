@@ -1,7 +1,7 @@
 """Independent single-turn research questions through the registered Provoke workflow."""
 import argparse,json
 from pathlib import Path
-from compare import execute,load_cases,validate_single_turn_cases
+from compare import execute,load_cases,validate_single_turn_cases,batch_exit_code
 from run import load_config,output_root
 ROOT=Path(__file__).resolve().parent
 
@@ -30,6 +30,8 @@ def main():
     cases=load_cases(a.cases) if a.cases else [dict(id='question',conversation_id='question',patient_id='patient',turn_number=1,audience='doctor',test_kind='natural_consultation',question=Path(a.question_file).read_text(encoding='utf-8-sig'))]
     if any(not c.get('question','').strip() for c in cases):raise ValueError('Nonempty question required')
     config,questions=prepare(a.name,a.config,cases,a.paired)
-    print(execute(a.name,config_path=config,cases_path=questions))
+    target=execute(a.name,config_path=config,cases_path=questions)
+    print(target)
+    return batch_exit_code(target)
 
-if __name__=='__main__':main()
+if __name__=='__main__':raise SystemExit(main())
