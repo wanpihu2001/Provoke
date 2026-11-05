@@ -21,7 +21,7 @@ flowchart TD
     U -->|Invalid submission| F
 ```
 
-The diagram summarizes the main paths. Existing urgent routing, bounded protocol resubmission and eligible zero-call text handoff remain controlled by `workflow.py` and `model_adapter.py`. A handoff text is diagnostic, not a final answer. Recovery is not a medical-quality retry, and completed tools are not replayed to repair answer quality.
+The diagram summarizes the main paths. Existing urgent routing, bounded protocol resubmission and eligible zero-call text handoff remain controlled by `src/provoke/workflow.py` and `src/provoke/llm/adapter.py`. A handoff text is diagnostic, not a final answer. Recovery is not a medical-quality retry, and completed tools are not replayed to repair answer quality.
 
 ## Tools
 
@@ -36,7 +36,7 @@ The diagram summarizes the main paths. Existing urgent routing, bounded protocol
 | `match_source_conditions` | Fixed LLM plus quoted-condition checks | Extract applicability/exception statements and compare supported scalars. |
 | `compare_observations` | Programmatic comparison | Compare dated values with object, unit and measurement-condition protection. |
 
-`answer` and `clarify` are control actions, not clinical tools. Availability depends on current state. The internal legacy pediatric calculator is excluded by `selectable_tools`. The static `contracts.json` contains the base catalog; runtime interfaces are extended in `clinical_tools.py`, restricted in `workflow.py` and converted in `model_adapter.py`.
+`answer` and `clarify` are control actions, not clinical tools. Availability depends on current state. The internal legacy pediatric calculator is excluded by `selectable_tools`. The static `src/provoke/clinical/contracts.json` contains the base catalog; runtime interfaces are extended in `src/provoke/clinical/tools.py`, restricted in `src/provoke/workflow.py` and converted in `src/provoke/llm/adapter.py`.
 
 ## Responsibilities and state
 
