@@ -6,7 +6,13 @@ An API key alone is insufficient to run a full consultation. Offline tests use s
 
 ## Resource acquisition and layout
 
-For the original study configuration, arrange lawful access to the exact resource snapshot with the project maintainers. The public repository does not provide a full-text/weight download bundle, an automatic PDF extraction pipeline, or a counting-server launcher. Availability of those separate resources must be confirmed before claiming that the paper setup has been reproduced.
+For public setup, follow [First consultation](../docs/GETTING_STARTED.md). The source/access list is in [SOURCES.md](SOURCES.md), and the counting-server procedure is in [COUNTING_SERVICE.md](../docs/COUNTING_SERVICE.md). The public repository supplies acquisition/preparation tools, not a licensed medical full-text bundle or preinstalled model services.
+
+Redistribution rights for the 27 medical documents and text-containing index have not been confirmed. Obtain the indicated editions from publishers/issuers or institutional access and build them locally. No maintainer request or open-access web page automatically grants a right to redistribute the documents. The original study's byte-level fingerprints remain available, but its full resource snapshot is not represented as an unrestricted public download.
+
+Public files include `registry.template.json` (curated metadata and original access/correction policies), `page_text_fingerprints.json` (hashes only), `model_sources.json` (pinned public download identities), configuration overlays in `model_config/`, and the project-authored calculators under `tests/fixtures/assets/calculator/`. They contain no complete guideline text, generated consultation answers, expert scores, credentials or deployment-specific configuration. Upstream licenses and release boundaries are in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+`tools/prepare_models.py` prepares the recorded E5/BGE snapshots; its `--download-only` mode supports an offline target host. `tools/build_resources.py` validates all registered PDF pages with the recorded pypdf procedure, copies calculators, calls the existing index builder and produces a private configuration and separate local manifest. A local build is explicitly versioned and is not labeled as the byte-identical original study snapshot. No clinical or recovery logic changes during preparation.
 
 Keep resources and private configuration outside the checkout, for example:
 
@@ -28,9 +34,9 @@ Keep resources and private configuration outside the checkout, for example:
 /external/provoke-outputs/
 ```
 
-The complete file lists and SHA-256 fingerprints are in `runtime/dependencies.json`; directory names can differ when the configuration points to them. All listed files are required, and resource-directory contents must match the snapshot, including model metadata. Copy the team-authored calculator files from `tests/fixtures/assets/calculator/` unchanged. Do not copy the synthetic fixture registry/extracted pages as if they were the full resource snapshot. The source registry, permitted uses, extracted page text and index must belong to the same version.
+The original snapshot's file lists and SHA-256 fingerprints are in `runtime/dependencies.json`; directory names can differ when the configuration points to them. Original-snapshot installations must match that manifest. For a supported local build, the builder checks the adopted E5/BGE functional files against the original hashes (only a root provenance `README.md` may differ), then records regenerated resource files in `dependencies.local.json`. Copy the team-authored calculator files from `tests/fixtures/assets/calculator/` unchanged. Do not copy the synthetic fixture registry/extracted pages as if they were the full resource snapshot. The source registry, permitted uses, extracted page text and index must belong to the same version.
 
-Using your own authorized source extraction, index or model files is a different resource configuration. Retain the original dependency manifest and record a separate manifest/version for that research run; do not relabel it as the frozen study setup. This repository includes the index builder below, but not a complete source-acquisition/extraction/curation procedure. New source permissions and clinical coverage need separate review.
+Retain the original dependency manifest. The supported local build requires identical extracted text/status for every registered page, while recording actual PDF bytes and regenerated files in its own manifest. A changed edition, missing page or text difference stops; new clinical sources or changed permissions require a separate reviewed resource update. The checks do not certify figures, table semantics or complete medical coverage.
 
 `runtime/dependencies.json` contains the frozen fingerprints. Its asset keys correspond to private configuration paths:
 
@@ -39,7 +45,7 @@ Using your own authorized source extraction, index or model files is a different
 - `encoder_path`: the local multilingual-e5-small snapshot.
 - `reranker_path`: BAAI/bge-reranker-base revision `2cfc18c9415c912f9d8155881c133215df768a70`, including the existing `provoke_model.json` identity manifest.
 
-`source_catalog.json` is a bibliographic lookup, not a runtime registry. The authorized original snapshot must supply extraction, corrections, retrieval permissions and page metadata. The same PDF does not imply identical extraction/index bytes.
+`source_catalog.json` is a bibliographic lookup, not a runtime registry. The public local builder uses `registry.template.json` for corrections and retrieval permissions, the authorized PDFs for extraction, and `page_text_fingerprints.json` for page identity. The same PDF does not imply identical extraction/index bytes.
 
 `corpus._assets()` checks IDs, PDF hashes, extraction identity and pages. Extracted files contain `source` (`source_id`, `sha256`) and `pages` records (`pdf_page`, `text`, `status`; available text has `text_extracted` status). Preserve originals, permissions, metadata and corrections; do not reconstruct them from the citation-only catalog.
 
@@ -64,7 +70,7 @@ The reference `remote_template` mode requires a separately managed compatible se
 - `POST /tokenize`: input `content`, `add_special`; output `tokens`.
 - `/slots` is used only with `check_shared_slot`; the fixed qwen37 configuration does not require it.
 
-The repository contains the client, not the counting-server deployment or tokenizer weights. Frozen margin/overhead estimate input capacity; actual provider `usage` accounts for generated requests. The usage-threshold policy sends no explicit output-token limit and makes no fixed-output reservation. Existing call/time/token/tool limits and unknown-request rules remain active.
+The repository contains the client and deployment/check instructions; the native server and tokenizer weights are fetched separately from pinned upstream releases. Frozen margin/overhead estimate input capacity; actual provider `usage` accounts for generated requests. The usage-threshold policy sends no explicit output-token limit and makes no fixed-output reservation. Existing call/time/token/tool limits and unknown-request rules remain active.
 
 The recorded integration environment used a separately managed llama.cpp-compatible counter (`b1-d5f6649`) with `Qwen_Qwen3.5-9B-Q4_K_M.gguf`. It was used for template/token counting, not for generating clinical responses. This is an approximate local capacity estimate with multiplier `1.15` and overhead `256`, not a certified match to the cloud model's tokenizer. `/props` can identify that deployment, but the Agent's normal client contract consists of the two POST endpoints above. No counting-model inference or shared-service restart is required by the consultation runner. Deploy a compatible service separately and verify its template preserves messages and tool schemas; an arbitrary tokenizer endpoint is not interchangeable.
 

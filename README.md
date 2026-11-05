@@ -6,13 +6,13 @@ Provoke is a single-turn research agent for adult hypertrophic cardiomyopathy (H
 
 ## Research configuration
 
-- Publication release: `provoke-publication-20261105`; previous publication tags `provoke-publication-20261104-r1` and `provoke-publication-20261104`, and original source snapshot `provoke-research-20261104`, are retained.
+- Prepared installation revision: `provoke-publication-20261105-resources`, on `release/resource-setup-20261105`. It is not yet a release tag: the final full local-resource rebuild check remains pending. The clinical implementation remains frozen at `provoke-publication-20261105`; all earlier tags are retained.
 - Clinical base: adopted F evidence-reading implementation, including NYHA, age, measurement-method and natural genetic-classification binding fixes.
 - Model: `qwen3.7-flash-2026-07-15`, `enable_thinking=false`, temperature `0.2`, top-p `0.95`.
 - Agent actions use native function interfaces. Task understanding and formal synthesis use the existing JSON Schema stages.
 - The research entry is `single_turn.py`. Cross-turn memory and clinical deployment are outside this release's study scope.
 
-Version provenance and file hashes are in `RELEASE.json`. This revision aligns the existing competitive-athlete field with the explicit phrase “竞技体育” and its existing negative forms, corrects command-line technical exit status, and expands resource setup instructions. Clinical prompts, tool contracts, formulas, clinical admission definitions and recovery opportunities are unchanged.
+Version provenance and file hashes are in `RELEASE.json`. The clinical freeze includes the adult competitive-sports grounding and CLI exit-status corrections. This installation revision adds public resource metadata, verified local preparation and counting-service deployment. Clinical prompts, tool contracts, formulas, clinical admission definitions and recovery opportunities are unchanged.
 
 ## Install and check
 
@@ -21,7 +21,7 @@ The reference environment is Linux with Python 3.12.14 and CPU PyTorch. Use the 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-setup.txt
 python -B tools/check_release.py
 python -B tests/run_offline.py
 node tests/test_review_ui.cjs
@@ -31,20 +31,20 @@ Offline tests block model/counting/network access. They cover graph entry, bindi
 
 ## Prepare resources and configuration
 
-Full consultations require the authorized source registry and extracted texts, retrieval index, local encoder/reranker files, a compatible counting service and access to the fixed language-model endpoint. See [resource preparation](resources/README.md). The source catalog contains bibliographic metadata; full texts, index, weights and counting-server deployment are separate resources.
+Follow [First consultation](docs/GETTING_STARTED.md) from installation to the first saved answer. It includes fixed public model downloads, the [27-source acquisition list](resources/SOURCES.md), local PDF extraction/index/configuration preparation, and [CPU counting-service deployment](docs/COUNTING_SERVICE.md).
 
-An API key alone cannot run the full system. Obtain the lawfully accessible frozen resource snapshot and deploy a compatible counter separately. The public repository does not bundle those resources or a complete PDF extraction/counting-server installation pipeline. A newly curated corpus is a new resource version, not an exact reproduction of the frozen study.
+The repository includes the project-authored calculators, curated source metadata and access/correction policies, page-text fingerprints, model configuration overlays and pinned model download identities. Medical full text and its text-containing index are not distributed because redistribution rights are unconfirmed. Obtain the registered PDFs lawfully, then use `tools/build_resources.py` to build them locally; missing or changed page text stops the build. Model weights and the native counter are acquired from their recorded upstream versions. See [resources and release contents](resources/README.md) and [third-party terms](resources/THIRD_PARTY.md).
 
-1. Copy `config.example.json` to a private directory outside the repository.
-2. Set the model endpoint, `tokenizer_url`, `assets_dir`, `index_dir`, `encoder_path`, `reranker_path`, external `output_dir`, and the absolute path of `runtime/dependencies.json`.
-3. Provide `DASHSCOPE_API_KEY` in the process environment. Keep credentials and private configuration outside version control.
-4. Run the offline environment check:
+An API key alone is insufficient. The local builder emits a private configuration and an explicit `dependencies.local.json` manifest; it does not modify or impersonate the original study fingerprints in `runtime/dependencies.json`. If you already have a lawfully usable original frozen snapshot, its original manifest remains supported. In both cases, keep credentials, private configuration, resources and outputs outside Git.
+
+After preparing resources and providing `DASHSCOPE_API_KEY` in the environment, check the actual counter and local environment:
 
 ```sh
+python -B tools/check_counting_service.py --url http://127.0.0.1:8091
 python -B tools/check_environment.py --config /absolute/private/config.local.json
 ```
 
-This command checks configuration, dependency versions, frozen resource hashes and the external output location without creating a consultation or contacting model/counting services. Service reachability and provider authentication are exercised only by an authorized actual run. A different corpus or rebuilt index requires an explicit new resource snapshot; do not edit hashes just to bypass identity checks.
+The counter check contacts only the counting service, without generating an answer. The environment check makes no service requests; it checks configuration, dependency versions, resource hashes and the external output location. Provider authentication is exercised only by an actual consultation. Do not edit hashes to bypass identity checks or silently substitute another source edition.
 
 ## Run
 

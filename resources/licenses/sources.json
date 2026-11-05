@@ -1,0 +1,22 @@
+[
+  {
+    "file": "E5_CODE_LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/microsoft/unilm/master/LICENSE",
+    "sha256": "904dc4d8749877f1dba1cda48200d2462dccbeb7c134d5e4ef6fa75e0198c8fe"
+  },
+  {
+    "file": "BGE_CODE_LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/FlagOpen/FlagEmbedding/master/LICENSE",
+    "sha256": "587a673933425dbc36ec61268d3b954051b2d3ef3c9b322ede357976055ffdd5"
+  },
+  {
+    "file": "LLAMA_CPP_LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/ggml-org/llama.cpp/d5f66492e661b63e6c74822c2b72f5146053994e/LICENSE",
+    "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+  },
+  {
+    "file": "QWEN_MODEL_LICENSE.txt",
+    "source": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE",
+    "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+  }
+]

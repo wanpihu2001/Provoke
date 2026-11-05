@@ -41,3 +41,9 @@ credentials*
 *.bin
 *.pkl
 *.pickle
+*.gguf
+*.part
+/assets/
+/models/
+/index/
+provoke-download-cache/
