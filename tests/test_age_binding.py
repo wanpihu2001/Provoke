@@ -1,6 +1,7 @@
-import unittest,copy
-from clinical_state import normalize_fact,validate_fact,literal_candidates,merge_facts,ground_fact,source_spans
-from tool_inputs import score_inputs
+import unittest
+import copy
+from provoke.clinical.state import normalize_fact,validate_fact,literal_candidates,merge_facts,ground_fact,source_spans
+from provoke.clinical.inputs import score_inputs
 
 class AgeBinding(unittest.TestCase):
  def source(self,text,**kw):return dict(dict(id='input_1',subject_id='p',kind='user',date=None,text=text),**kw)

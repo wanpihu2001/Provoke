@@ -11,12 +11,13 @@ export PROVOKE_HOME="$HOME/provoke-local"
 mkdir -p "$PROVOKE_HOME"
 python3.12 -m venv "$PROVOKE_HOME/venv"
 . "$PROVOKE_HOME/venv/bin/activate"
-python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-setup.txt
-python -B tools/check_release.py
+python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r configs/requirements-setup.txt
+python -m pip install --no-deps -e .
+python -B scripts/check_release.py
 python -B tests/run_offline.py
 ```
 
-The reference Python version is 3.12.14. Node.js is needed only for `node tests/test_review_ui.cjs`. Installation requires access to the indicated package repositories. The model files below require several gigabytes of download/storage; keep downloads, resources and outputs outside the checkout. Failed downloads/builds are retained and do not become usable resources. Choose a new output directory for a new build.
+The reference Python version is 3.12.14. Installation requires access to the indicated package repositories. The model files below require several gigabytes of download/storage; keep downloads, resources and outputs outside the checkout. Failed downloads/builds are retained and do not become usable resources. Choose a new output directory for a new build.
 
 ## 2. Obtain the authorized PDFs
 
@@ -35,7 +36,7 @@ The builder uses the recorded pypdf 6.10.0 extraction procedure. Every page must
 ## 3. Prepare the retrieval models
 
 ```sh
-python -B tools/prepare_models.py --output "$PROVOKE_HOME/models"
+python -B scripts/prepare_models.py --output "$PROVOKE_HOME/models"
 ```
 
 This downloads only recorded files from fixed full-length revisions of `intfloat/multilingual-e5-small` and `BAAI/bge-reranker-base`. The adopted E5 settings and the BGE identity manifest are provided in `resources/model_config/`. Downloads are checked against pinned file identities. After preparation, all 9 adopted E5 functional files and all 7 BGE functional files must match the frozen hashes; missing, changed or extra model inputs stop preparation. Only a root provenance `README.md` may differ. The builder repeats this check before indexing, so modified pooling, tokenizer settings or weights cannot become a new accepted baseline. No alternative revision is selected after an error. Public downloads are anonymous (`token=False`); do not supply the clinical API key to Hugging Face.
@@ -43,13 +44,13 @@ This downloads only recorded files from fixed full-length revisions of `intfloat
 If the target server cannot reach Hugging Face, on an online machine install `huggingface-hub==1.33.0` and run:
 
 ```sh
-python -B tools/prepare_models.py --download-only --output /external/provoke-download-cache
+python -B scripts/prepare_models.py --download-only --output /external/provoke-download-cache
 ```
 
 Copy that external cache to the target server, then prepare the models with its normal environment:
 
 ```sh
-python -B tools/prepare_models.py --cache /external/provoke-download-cache --output "$PROVOKE_HOME/models"
+python -B scripts/prepare_models.py --cache /external/provoke-download-cache --output "$PROVOKE_HOME/models"
 ```
 
 The cache contains public model files only. The Hub client handles its transport/cache operations; these are unrelated to the Agent's action-recovery policy. Existing cache files are still checked before use. An interrupted or invalid file is not a valid model; retain the failure and obtain a verified file before proceeding. A new output name avoids overwriting a failed build.
@@ -61,7 +62,7 @@ If the Hub transport stalls on your network, the same pinned files can be obtain
 Follow [the fixed CPU counting-service steps](COUNTING_SERVICE.md). Keep that service in its own terminal. Its default documented URL is `http://127.0.0.1:8091`. The counter is used for template/token estimates; clinical answers continue to use the fixed cloud model. Then verify the actual service without generating an answer:
 
 ```sh
-python -B tools/check_counting_service.py --url http://127.0.0.1:8091
+python -B scripts/check_counting_service.py --url http://127.0.0.1:8091
 ```
 
 The check verifies readiness, preservation of messages and tool definitions, and deterministic integer token IDs. It does not certify equivalence to the cloud tokenizer. The existing margin `1.15` and overhead `256` remain in the Agent configuration.
@@ -71,7 +72,7 @@ The check verifies readiness, preservation of messages and tool definitions, and
 Replace the example endpoint with your provider's actual HTTPS chat-completions endpoint, with access to the exact fixed model. This is not a key or an authorization embedded in the URL:
 
 ```sh
-python -B tools/build_resources.py \
+python -B scripts/build_resources.py \
   --pdf-dir "$PROVOKE_HOME/pdfs" \
   --models-dir "$PROVOKE_HOME/models" \
   --output "$PROVOKE_HOME/resources" \
@@ -89,7 +90,7 @@ $PROVOKE_HOME/resources/resource-build.json
 $PROVOKE_HOME/resources/config.local.json
 ```
 
-The new manifest explicitly identifies a local build; it does not replace `runtime/dependencies.json` or claim byte identity with the original study snapshot. All source IDs, retrieval permissions, historical exclusions and correction conditions are retained. Resources are validated before a usable configuration is emitted. Do not publish the generated PDFs/text/index/private configuration or modify hashes merely to bypass an error.
+The new manifest explicitly identifies a local build; it does not replace `resources/dependencies.json` or claim byte identity with the original study snapshot. All source IDs, retrieval permissions, historical exclusions and correction conditions are retained. Resources are validated before a usable configuration is emitted. Do not publish the generated PDFs/text/index/private configuration or modify hashes merely to bypass an error.
 
 ## 6. Supply your credential and run one question
 
@@ -101,18 +102,18 @@ Enter the key without putting it in the repository or command history:
 read -r -s -p "DASHSCOPE_API_KEY: " DASHSCOPE_API_KEY
 export DASHSCOPE_API_KEY
 echo
-python -B tools/check_environment.py --config "$PROVOKE_HOME/resources/config.local.json"
+python -B scripts/check_environment.py --config "$PROVOKE_HOME/resources/config.local.json"
 ```
 
 Write your adult HCM question and the available information into an external UTF-8 `question.txt`. Then start the first billable request:
 
 ```sh
-python -B single_turn.py \
+python -B -m provoke \
   --name first_consultation \
   --config "$PROVOKE_HOME/resources/config.local.json" \
   --question-file "$PROVOKE_HOME/question.txt"
 ```
 
-Outputs are under `$PROVOKE_HOME/resources/consultations/first_consultation/`. Inspect `results.json`, `summary.json`, and `review/scores.html`; the latter has blank human-review fields. [Output identities](OUTPUTS.md) distinguish original model text, program-rendered results and actual delivery. Use a new name for each run. CLI code 0 denotes a complete saved batch; nonzero results require inspection and must not be replaced with selected retries. Unknown usage/cancellation or uncertain execution still stops under the frozen policy.
+Outputs are under `$PROVOKE_HOME/resources/consultations/first_consultation/`. Inspect `results.json`, `summary.json`, and `answers.html`; the latter is a read-only answer page without scoring controls. [Output identities](OUTPUTS.md) distinguish original model text, program-rendered results and actual delivery. Use a new name for each run. CLI code 0 denotes a complete saved batch; nonzero results require inspection and must not be replaced with selected retries. Unknown usage/cancellation or uncertain execution still stops under the frozen policy.
 
 Environment checks do not validate provider authentication or medical quality. First answers, failures and costs must be retained. The known genetic-family inference and unsupported-fact limitations remain; the setup work is not a clinical certification.

@@ -3,7 +3,7 @@ import copy
 import json
 import unittest
 
-from clinical_scores import calculate
+from provoke.clinical.scores import calculate
 
 
 AF = dict(age_years=62, age_at_diagnosis_years=49, la_diameter_mm=43,

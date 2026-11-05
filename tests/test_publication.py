@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import backend
-import compare
+from provoke.llm import backend as backend
+from provoke.runtime import runner as compare
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,15 +26,15 @@ class Publication(unittest.TestCase):
         self.assertEqual(len(cases), 1)
 
     def test_preflight_reuses_resource_verifier_and_sends_no_requests(self):
-        from tools.check_environment import check
-        config = json.loads((ROOT / 'config.example.json').read_text(encoding='utf-8'))
+        from scripts.check_environment import check
+        config = json.loads((ROOT / 'configs/config.example.json').read_text(encoding='utf-8'))
         config['models']['qwen37'].update(url='https://offline.invalid/chat/completions', auth_required=False)
         with tempfile.TemporaryDirectory() as temporary:
             config['output_dir'] = str(Path(temporary) / 'outputs')
             path = Path(temporary) / 'config.local.json'
             path.write_text(json.dumps(config))
             snapshot = {'evidence': {'assets_dir': {'file_count': 2}}, 'versions': {'pydantic': 'test'}}
-            with patch('tools.check_environment.snapshot', return_value=snapshot) as verify_resources:
+            with patch('scripts.check_environment.snapshot', return_value=snapshot) as verify_resources:
                 with patch.object(backend.Backend, 'call', side_effect=AssertionError('No model calls')):
                     result = check(path)
             self.assertEqual(result['resource_files'], 2)
@@ -43,8 +43,8 @@ class Publication(unittest.TestCase):
             self.assertFalse((Path(temporary) / 'outputs').exists())
 
     def test_preflight_rejects_unset_endpoint_and_missing_credentials(self):
-        from tools.check_environment import check
-        config = json.loads((ROOT / 'config.example.json').read_text(encoding='utf-8'))
+        from scripts.check_environment import check
+        config = json.loads((ROOT / 'configs/config.example.json').read_text(encoding='utf-8'))
         with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {}, clear=True):
             path = Path(temporary) / 'config.local.json'
             path.write_text(json.dumps(config))

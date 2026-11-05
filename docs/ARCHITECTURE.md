@@ -2,7 +2,7 @@
 
 ## Execution path
 
-`single_turn.py` validates independent inputs and invokes `compare.execute`. The runner snapshots code/configuration/resources, creates an external ledger and state database, and runs the selected arms. Base makes a direct response request with the same backbone and sampling settings; Provoke enters `ProvokeGraph`.
+`provoke.cli` validates independent inputs and invokes the shared `provoke.runtime.runner`. The runtime snapshots code/configuration/resources, creates external ledger/state databases and enters `ProvokeGraph`. It has no dependency on the optional baseline. `scripts/compare.py` explicitly supplies the direct-model baseline for paired reproduction.
 
 ```mermaid
 flowchart TD
@@ -48,12 +48,15 @@ Clinical preparation uses the existing executor. Selecting a calculator does not
 
 ## Code map
 
-- Entry and paired scheduling: `single_turn.py`, `run.py`, `compare.py`.
-- State graph and interfaces: `workflow.py`, `task_planning.py`, `model_adapter.py`, `backend.py`.
-- Clinical data/tools: `clinical_state.py`, `clinical_context.py`, `tool_inputs.py`, `clinical_tools.py`, `clinical_scores.py`, `toolbox.py`, `contracts.json`.
-- Retrieval/evidence/context: `corpus.py`, `retrieval.py`, `evidence_plan.py`, `evidence_loading.py`, `evidence_conditions.py`, `context_pack.py`.
-- Response contracts/presentation: `verification.py`, `comparison_report.py`.
-- Evaluation support: `evaluation_isolation.py`, `comparison_budget.py`, `human_review.py`, `review_export.py`, `review_ui.js`, `rubric_v1.json`.
-- Verification: `tools/check_release.py`, `tools/check_environment.py`, `tests/`.
+- Entry: `src/provoke/cli.py`, `src/provoke/__main__.py`.
+- State graph/contracts: `workflow.py`, `task_planning.py`, `verification.py` within the package.
+- Clinical facts, grounding, tool inputs and production calculators: `src/provoke/clinical/`.
+- Retrieval, source reading, conditions and context assembly: `src/provoke/evidence/`.
+- Model adapter/transport and the retained tool-context helper: `src/provoke/llm/`.
+- Shared execution, configuration, resource snapshots, budgets, isolation and answer-only reports: `src/provoke/runtime/`.
+- Product identity/readable citations: `src/provoke/presentation.py`.
+- Optional comparison: `scripts/compare.py` and `src/provoke/baseline.py`.
+- Preparation/checks: `scripts/`. Public templates/requirements: `configs/`.
+- Offline verification: `tests/`; synthetic fixtures are separate from production calculators.
 
-`agent.py` contains reused legacy helpers; it is not the recommended research entry. Legacy paths are retained where the frozen implementation or regressions still reference them.
+Normal consultation has no dependency on a scoring rubric, review UI or comparison command. The obsolete standalone agent loop is absent; the registered graph retains its reused tool-context helper. Old source layouts remain available through prior Git tags.

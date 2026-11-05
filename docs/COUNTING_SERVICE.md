@@ -4,7 +4,7 @@ Native Windows/PowerShell deployment uses the verified upstream CPU binary at th
 
 Provoke uses the native llama.cpp `/apply-template` and `/tokenize` endpoints for approximate input estimates. It does not use this service to generate clinical answers. The cloud model remains `qwen3.7-flash-2026-07-15`; the counter uses the recorded Qwen3.5-9B GGUF/tokenizer/template. Do not substitute another tokenizer or omit tool definitions just to make counting pass.
 
-Upstream contracts: [llama.cpp server at the recorded commit](https://github.com/ggml-org/llama.cpp/blob/d5f66492e661b63e6c74822c2b72f5146053994e/tools/server/README.md). Model source: [bartowski/Qwen_Qwen3.5-9B-GGUF](https://huggingface.co/bartowski/Qwen_Qwen3.5-9B-GGUF). Exact revisions, sizes, digests and licenses are in `resources/model_sources.json`.
+Upstream contracts: [llama.cpp server at the recorded commit](https://github.com/ggml-org/llama.cpp/blob/d5f66492e661b63e6c74822c2b72f5146053994e/scripts/server/README.md). Model source: [bartowski/Qwen_Qwen3.5-9B-GGUF](https://huggingface.co/bartowski/Qwen_Qwen3.5-9B-GGUF). Exact revisions, sizes, digests and licenses are in `resources/model_sources.json`.
 
 ## 1. Obtain the fixed GGUF
 
@@ -12,7 +12,7 @@ With the setup environment active, from the Provoke repository root:
 
 ```sh
 export PROVOKE_HOME="$HOME/provoke-local"
-python -B tools/prepare_models.py --counter-only --output "$PROVOKE_HOME/counter-model"
+python -B scripts/prepare_models.py --counter-only --output "$PROVOKE_HOME/counter-model"
 ```
 
 This downloads `Qwen_Qwen3.5-9B-Q4_K_M.gguf` from revision `182be2fd6c7bc44887d88a91cb03ff009cc9f549`. Its recorded size is 6,169,341,984 bytes, and SHA-256 is:
@@ -55,7 +55,7 @@ These commands build a separate CPU server. They do not alter an existing model 
 Wait for readiness. In a second terminal, reactivate the Provoke setup environment and run:
 
 ```sh
-python -B tools/check_counting_service.py --url http://127.0.0.1:8091
+python -B scripts/check_counting_service.py --url http://127.0.0.1:8091
 ```
 
 The checker makes only health/identity/template/token requests. It never calls `/completion`, `/v1/chat/completions` or a cloud model. It tests system/user messages, a native tool schema, and repeated tokenization with `add_special=false`. The frozen Agent sends `chat_template_kwargs={"enable_thinking": false}` to `/apply-template`. Keep `--jinja` enabled so the model template and tools are handled by the recorded path.

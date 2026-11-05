@@ -5,7 +5,7 @@ import unittest
 class SelectionTests(unittest.TestCase):
     def test_actual_search_provenance_reaches_synthesis_before_compaction(self):
         from types import SimpleNamespace
-        from context_pack import synthesis_evidence
+        from provoke.evidence.context_pack import synthesis_evidence
         item=dict(evidence_id='SOURCE_A:7',source_id='SOURCE_A',source_sha256='frozen',pdf_pages=[7],original_text='OFFLINE complete text')
         raw=dict(status='ok',evidence=[item],seed_hits=[dict(item,start=0,end=21)])
         state=dict(evidence_flow={},evidence=[],tools=[dict(call_id='t1',tool_name='search_evidence',status='ok',
@@ -14,7 +14,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(result['source_originals'][0]['acquisition_ranks'],{'actual question A':0})
 
     def test_search_seed_order_is_not_overridden_by_later_need_labels(self):
-        from evidence_plan import budget_order
+        from provoke.evidence.plan import budget_order
         def row(sid, page, query, rank, needs):
             return dict(evidence_id=f'{sid}:{page}', source_id=sid, source_sha256='frozen',
                 pdf_pages=[page], original_text='OFFLINE complete recommendation and conditions',
@@ -30,7 +30,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(rows,frozen)
 
     def test_neighbor_cannot_inherit_another_pages_hit_rank(self):
-        from evidence_plan import budget_order
+        from provoke.evidence.plan import budget_order
         seed=dict(source_id='SOURCE_A',source_sha256='v1',pdf_pages=[5])
         def row(page,version='v1'):
             return dict(evidence_id=str(page)+version,source_id='SOURCE_A',source_sha256=version,

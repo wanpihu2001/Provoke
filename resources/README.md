@@ -10,9 +10,9 @@ For public setup, follow [First consultation](../docs/GETTING_STARTED.md). The s
 
 Redistribution rights for the 27 medical documents and text-containing index have not been confirmed. Obtain the indicated editions from publishers/issuers or institutional access and build them locally. No maintainer request or open-access web page automatically grants a right to redistribute the documents. The original study's byte-level fingerprints remain available, but its full resource snapshot is not represented as an unrestricted public download.
 
-Public files include `registry.template.json` (curated metadata and original access/correction policies), `page_text_fingerprints.json` (hashes only), `model_sources.json` (pinned public download identities), configuration overlays in `model_config/`, and the project-authored calculators under `tests/fixtures/assets/calculator/`. They contain no complete guideline text, generated consultation answers, expert scores, credentials or deployment-specific configuration. Upstream licenses and release boundaries are in [THIRD_PARTY.md](THIRD_PARTY.md).
+Public files include `registry.template.json` (curated metadata and original access/correction policies), `page_text_fingerprints.json` (hashes only), `model_sources.json` (pinned public download identities), configuration overlays in `model_config/`, and the project-authored calculators under `src/provoke/clinical/calculator/`. They contain no complete guideline text, generated consultation answers, expert scores, credentials or deployment-specific configuration. Upstream licenses and release boundaries are in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-`tools/prepare_models.py` prepares the recorded E5/BGE snapshots; its `--download-only` mode supports an offline target host. `tools/build_resources.py` validates all registered PDF pages with the recorded pypdf procedure, copies calculators, calls the existing index builder and produces a private configuration and separate local manifest. A local build is explicitly versioned and is not labeled as the byte-identical original study snapshot. No clinical or recovery logic changes during preparation.
+`scripts/prepare_models.py` prepares the recorded E5/BGE snapshots; its `--download-only` mode supports an offline target host. `scripts/build_resources.py` validates all registered PDF pages with the recorded pypdf procedure, copies calculators, calls the existing index builder and produces a private configuration and separate local manifest. A local build is explicitly versioned and is not labeled as the byte-identical original study snapshot. No clinical or recovery logic changes during preparation.
 
 Keep resources and private configuration outside the checkout, for example:
 
@@ -34,11 +34,11 @@ Keep resources and private configuration outside the checkout, for example:
 /external/provoke-outputs/
 ```
 
-The original snapshot's file lists and SHA-256 fingerprints are in `runtime/dependencies.json`; directory names can differ when the configuration points to them. Original-snapshot installations must match that manifest. For a supported local build, the builder checks the adopted E5/BGE functional files against the original hashes (only a root provenance `README.md` may differ), then records regenerated resource files in `dependencies.local.json`. Copy the team-authored calculator files from `tests/fixtures/assets/calculator/` unchanged. Do not copy the synthetic fixture registry/extracted pages as if they were the full resource snapshot. The source registry, permitted uses, extracted page text and index must belong to the same version.
+The original snapshot's file lists and SHA-256 fingerprints are in `resources/dependencies.json`; directory names can differ when the configuration points to them. Original-snapshot installations must match that manifest. For a supported local build, the builder checks the adopted E5/BGE functional files against the original hashes (only a root provenance `README.md` may differ), then records regenerated resource files in `dependencies.local.json`. Copy the team-authored calculator files from `src/provoke/clinical/calculator/` unchanged. The source registry, permitted uses, extracted page text and index must belong to the same version.
 
 Retain the original dependency manifest. The supported local build requires identical extracted text/status for every registered page, while recording actual PDF bytes and regenerated files in its own manifest. A changed edition, missing page or text difference stops; new clinical sources or changed permissions require a separate reviewed resource update. The checks do not certify figures, table semantics or complete medical coverage.
 
-`runtime/dependencies.json` contains the frozen fingerprints. Its asset keys correspond to private configuration paths:
+`resources/dependencies.json` contains the frozen fingerprints. Its asset keys correspond to private configuration paths:
 
 - `assets_dir`: `registry.json`, `extracted/PV26-Sxxx.json`, `calculator/adult_tool.py`, and `calculator/original/hcm_scd_agent_tool.py`.
 - `index_dir`: `index.json`, `vectors.npy` and `manifest.json`.
@@ -47,24 +47,24 @@ Retain the original dependency manifest. The supported local build requires iden
 
 `source_catalog.json` is a bibliographic lookup, not a runtime registry. The public local builder uses `registry.template.json` for corrections and retrieval permissions, the authorized PDFs for extraction, and `page_text_fingerprints.json` for page identity. The same PDF does not imply identical extraction/index bytes.
 
-`corpus._assets()` checks IDs, PDF hashes, extraction identity and pages. Extracted files contain `source` (`source_id`, `sha256`) and `pages` records (`pdf_page`, `text`, `status`; available text has `text_extracted` status). Preserve originals, permissions, metadata and corrections; do not reconstruct them from the citation-only catalog.
+`provoke.evidence.corpus._assets()` checks IDs, PDF hashes, extraction identity and pages. Extracted files contain `source` (`source_id`, `sha256`) and `pages` records (`pdf_page`, `text`, `status`; available text has `text_extracted` status). Preserve originals, permissions, metadata and corrections; do not reconstruct them from the citation-only catalog.
 
-Adult calculator files are retained byte-for-byte in `tests/fixtures/assets/calculator/`. Copy the same files into an authorized external asset directory for deployment. The other test fixtures are synthetic development material.
+Adult calculator files are retained byte-for-byte in `src/provoke/clinical/calculator/`. Copy the same files into an authorized external asset directory for deployment. Test fixtures are synthetic engineering material.
 
 An authorized extracted corpus can be indexed using the existing function:
 
 ```python
-from corpus import build_index
+from provoke.evidence.corpus import build_index
 build_index('/absolute/resources/assets', '/absolute/resources/index', '/absolute/models/multilingual-e5-small')
 ```
 
 This uses local models and may be expensive. Rebuilt extraction/index files are not automatically the frozen study snapshot. New resource versions need a distinct manifest/evaluation; never replace hashes just to silence failures. The runner checks resource files and installed versions before execution.
 
-After preparing a private configuration, run `python -B tools/check_environment.py --config /absolute/private/config.local.json` from the repository root. This reuses the runner's frozen-resource and dependency checks without contacting services. It checks local resource identity, not authorization to redistribute the source texts or model files.
+After preparing a private configuration, run `python -B scripts/check_environment.py --config /absolute/private/config.local.json` from the repository root. This reuses the runner's frozen-resource and dependency checks without contacting services. It checks local resource identity, not authorization to redistribute the source texts or model files.
 
 ## Counting-service contract
 
-The reference `remote_template` mode requires a separately managed compatible service. `backend.py` implements the client:
+The reference `remote_template` mode requires a separately managed compatible service. `src/provoke/llm/backend.py` implements the client:
 
 - `POST /apply-template`: input `messages`, `chat_template_kwargs`, optional `tools`; output `prompt`.
 - `POST /tokenize`: input `content`, `add_special`; output `tokens`.
@@ -76,16 +76,16 @@ The recorded integration environment used a separately managed llama.cpp-compati
 
 ## Endpoint and startup checks
 
-Copy `config.example.json` to a private external location. Set all four resource paths, `dependency_manifest` (absolute path to the frozen manifest), `output_dir` outside the checkout, `tokenizer_url`, and `models.qwen37.url`. Provide `DASHSCOPE_API_KEY` only to the process environment; do not place a key in the configuration or endpoint URL.
+Copy `configs/config.example.json` to a private external location. Set all four resource paths, `dependency_manifest` (absolute path to the frozen manifest), `output_dir` outside the checkout, `tokenizer_url`, and `models.qwen37.url`. Provide `DASHSCOPE_API_KEY` only to the process environment; do not place a key in the configuration or endpoint URL.
 
 The model endpoint must support the fixed model ID, native function calls and JSON Schema response stages, as well as the requested nonthinking setting and complete usage records. Supporting an OpenAI-compatible chat endpoint alone does not establish these capabilities. The runner preserves malformed returns and follows its existing bounded recovery/stopping rules; it does not silently repair fields or retry unknown requests.
 
 From the repository root:
 
 ```sh
-python -B tools/check_release.py
-python -B tools/check_environment.py --config /external/private/config.local.json
-python -B single_turn.py --name first_run --config /external/private/config.local.json --question-file /external/private/question.txt
+python -B scripts/check_release.py
+python -B scripts/check_environment.py --config /external/private/config.local.json
+python -B -m provoke --name first_run --config /external/private/config.local.json --question-file /external/private/question.txt
 ```
 
 The first two commands make no model/counting calls. The environment check validates resources, package versions, configured credential presence and output location; it does not validate provider authentication, service reachability or medical performance. The third command is a real, billable consultation. Use a new run name, fixed materials and explicit resource limits, inspect the saved first response and ledger, and retain failures. Batch size/tool/token/time limits in the template describe a small run and must be fixed for the intended batch before launch. See the README for process exit codes and `docs/OUTPUTS.md` for original model text versus rendered delivery.

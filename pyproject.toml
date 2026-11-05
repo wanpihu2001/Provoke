@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "provoke"
+version = "0.1.0"
+description = "A tool-augmented research agent for evidence-informed adult HCM consultation"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "Apache-2.0"}
+dynamic = ["dependencies"]
+
+[project.scripts]
+provoke = "provoke.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"provoke.clinical" = ["contracts.json", "calculator/*.py", "calculator/original/*.py"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["configs/requirements.txt"]}

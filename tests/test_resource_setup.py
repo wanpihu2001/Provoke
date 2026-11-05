@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 from contextlib import redirect_stderr
 
-from tools import build_resources, check_counting_service, prepare_models
+from scripts import build_resources, check_counting_service, prepare_models
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -79,7 +79,7 @@ class ResourceBuild(unittest.TestCase):
                 self.assertFalse((t/'assets/registry.json').exists())
 
     def test_generated_config_preserves_clinical_settings_and_uses_no_literal_key(self):
-        original=json.loads((ROOT/'config.example.json').read_text(encoding='utf-8'))
+        original=json.loads((ROOT/'configs/config.example.json').read_text(encoding='utf-8'))
         with tempfile.TemporaryDirectory() as t:
             result=build_resources.local_config(Path(t),'https://model.invalid/v1/chat/completions','http://127.0.0.1:8091',original)
             self.assertNotIn('api_key',result)
@@ -105,7 +105,7 @@ class ResourceBuild(unittest.TestCase):
             def reject(*args,**kwargs):raise ValueError('OFFLINE_FINAL_IDENTITY_REJECTED')
             fake_corpus=SimpleNamespace(build_index=index,Corpus=lambda *a,**k:None)
             argv=['build_resources.py','--pdf-dir',str(pdfs),'--models-dir',str(models),'--output',str(t/'built'),'--model-url','https://model.invalid/v1/chat/completions']
-            with patch('sys.argv',argv),patch.object(build_resources,'extract_sources',side_effect=extract),patch.object(build_resources,'verify_prepared_models',return_value={}),patch.dict('sys.modules',{'corpus':fake_corpus,'compare':SimpleNamespace(snapshot=reject)}),redirect_stderr(io.StringIO()):
+            with patch('sys.argv',argv),patch.object(build_resources,'extract_sources',side_effect=extract),patch.object(build_resources,'verify_prepared_models',return_value={}),patch.dict('sys.modules',{'provoke.evidence.corpus':fake_corpus,'provoke.runtime.snapshot':SimpleNamespace(snapshot=reject)}),redirect_stderr(io.StringIO()):
                 self.assertEqual(build_resources.main(),2)
             self.assertFalse((t/'built/config.local.json').exists())
 

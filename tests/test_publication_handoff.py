@@ -1,3 +1,4 @@
+from provoke.baseline import base_turn, BASE_SYSTEM
 """Offline publication regressions through the registered entry and saved artifacts."""
 from contextlib import redirect_stdout
 import copy
@@ -11,25 +12,25 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from backend import Backend
-import compare
-import human_review
-import single_turn
-from tests.test_single_entry import simulated_wire
+from provoke.llm.backend import Backend
+from provoke.runtime import runner as compare
+from provoke.runtime.report import answer_record, write_answers
+from provoke import cli as single_turn
+from tests.support import simulated_wire
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class ReviewDelivery(unittest.TestCase):
+class DeliveryStatus(unittest.TestCase):
     def export(self, record, arm='agent'):
         cases = [dict(id='offline', question='OFFLINE_QUESTION')]
         data = dict(comparison_arms=[arm], rows=[dict(case_id='offline', **{arm: record})])
         original = copy.deepcopy(data)
         with tempfile.TemporaryDirectory() as temporary:
-            dataset, _ = human_review.export_interactive(cases, data, temporary)
-            page = (Path(temporary)/'review/scores.html').read_text(encoding='utf-8')
+            write_answers(cases, data, temporary, [arm])
+            page = (Path(temporary)/'answers.html').read_text(encoding='utf-8')
         self.assertEqual(data, original)
-        return dataset['cards'][0], page
+        return answer_record(record, arm), page
 
     def test_rejected_delivery_keeps_diagnostic_text_and_technical_marker(self):
         for delivery in ('unavailable', 'system_failure', 'withheld'):
@@ -64,9 +65,9 @@ class ReviewDelivery(unittest.TestCase):
 class SavedBatch(unittest.TestCase):
     def run_batch(self, temporary, *, questions=1, limit=None, tool_limit=8, with_need=False, invalid=False, unknown=False):
         temporary = Path(temporary)
-        config = json.loads((ROOT/'config.example.json').read_text(encoding='utf-8'))
+        config = json.loads((ROOT/'configs/config.example.json').read_text(encoding='utf-8'))
         config['models']['qwen37'].update(auth_required=False, check_shared_slot=False)
-        assets = ROOT/'tests/fixtures/assets'
+        assets = ROOT/'src/provoke/clinical'
         identity = {p.relative_to(assets).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in assets.rglob('*') if p.is_file()}
         manifest = temporary/'dependencies.json'
@@ -104,10 +105,10 @@ class SavedBatch(unittest.TestCase):
                 if unknown:
                     response['usage'].pop('total_tokens')
             return status, json.dumps(response)
-        with patch('corpus.Corpus', return_value=corpus), patch('backend.wire', side_effect=wire), \
+        with patch('provoke.evidence.corpus.Corpus', return_value=corpus), patch('provoke.llm.backend.wire', side_effect=wire), \
                 patch.object(Backend, 'count_messages', return_value=100), patch.object(Backend, 'count_text', return_value=100), \
                 patch('socket.create_connection', side_effect=AssertionError('Offline only')):
-            target = compare.execute('offline', config_path=cp, cases_path=qp)
+            target = compare.execute('offline', config_path=cp, cases_path=qp,base_handler=base_turn,base_system=BASE_SYSTEM)
         data = json.loads((target/'results.json').read_text(encoding='utf-8'))
         return target, data, json.loads((target/'summary.json').read_text(encoding='utf-8')), requests
 
@@ -144,7 +145,7 @@ class SavedBatch(unittest.TestCase):
             self.assertEqual(len(requests), 4)
 
     def test_unsettled_ledger_still_stops_after_the_last_answer(self):
-        from comparison_budget import Ledger
+        from provoke.runtime.budget import Ledger
         original = Ledger.settle
         def leave_pending(ledger, number, row):
             original(ledger, number, row)
@@ -163,9 +164,8 @@ class SavedBatch(unittest.TestCase):
             self.assertEqual(agent['status'], 'failed')
             self.assertEqual(agent['first_answer'], 'OFFLINE_REJECTED_BODY')
             self.assertEqual(agent['delivery']['status'], 'unavailable')
-            page = (target/'review/scores.html').read_text(encoding='utf-8')
-            review = json.loads(re.search(r'<script type="application/json" id="review-data">(.*?)</script>', page, re.S)[1])
-            self.assertIn('technical_delivery', [c['availability'] for c in review['cards']])
+            page = (target/'answers.html').read_text(encoding='utf-8')
+            self.assertIn('data-availability="technical_delivery"', page)
             self.assertIn('以下为技术交付', page)
             self.assertEqual(len(requests), 4)
 

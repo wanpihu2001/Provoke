@@ -1,14 +1,16 @@
-import copy,json,unittest
+import copy
+import json
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from clinical_state import ground_fact,validate_fact,literal_candidates,merge_facts,source_spans
-from tool_inputs import score_inputs,method_value
-from clinical_tools import ClinicalTools
-from clinical_scores import METHOD_SPECS
+from provoke.clinical.state import ground_fact,validate_fact,literal_candidates,merge_facts,source_spans
+from provoke.clinical.inputs import score_inputs,method_value
+from provoke.clinical.tools import ClinicalTools
+from provoke.clinical.scores import METHOD_SPECS
 from tests.support import ai
 
 P=Path(__file__).resolve().parent/'fixtures'
-ASSETS=str(P/'assets')
+ASSETS=str(P.parents[1]/'src/provoke/clinical')
 class AFBindingClosure(unittest.TestCase):
  def tools(self):return ClinicalTools(SimpleNamespace(sources={},token_count=lambda text:1),ASSETS)
  def source(self,text,**kw):return dict(dict(id='input_1',subject_id='p',kind='user',date=None,text=text),**kw)

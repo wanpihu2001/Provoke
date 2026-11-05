@@ -1,9 +1,11 @@
 """Original synthetic consultations and negative controls; no live services."""
-import copy,json,unittest
+import copy
+import json
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
-from clinical_tools import ClinicalTools,genetic_entries,literal_genetic_classification
+from provoke.clinical.tools import ClinicalTools,genetic_entries,literal_genetic_classification
 from tests.support import ai
 
 FIXTURES=Path(__file__).parent/'fixtures'
@@ -12,7 +14,7 @@ def selected(text):return literal_genetic_classification([source(text)],question
 class GeneticAdmission(unittest.TestCase):
  def tools(self):
   corpus=SimpleNamespace(sources={'PV26-S001':dict(sha256='frozen',source_type='guideline',formal_title='OFFLINE')},token_count=lambda text:1)
-  return ClinicalTools(corpus,str(FIXTURES/'assets'))
+  return ClinicalTools(corpus,str(FIXTURES.parents[1]/'src/provoke/clinical'))
  def state(self,text):
   return dict(patient_id='p',question=text,task=dict(subject_id='p',goals=['解释已提供的报告'],required_work=['interpret_genetic_result']),
    audience='doctor',sources=[source(text)],facts=[],tools=[],evidence=[dict(evidence_id='PV26-S001:pdf_page:1',source_id='PV26-S001',source_sha256='frozen',pdf_pages=[1],original_text='OFFLINE_SIMULATED 原文：遗传报告分类与成年家属筛查。',acquisition_queries=['解释已提供的报告\n'+text])],
@@ -90,16 +92,16 @@ class GeneticAdmission(unittest.TestCase):
   self.assertIn('已给左房径',text)
  def test_full_entry_analysis_reaches_formal_request_and_saved_history(self):
   import tempfile
-  from backend import Backend
-  from model_adapter import ChatAdapter
-  from workflow import ProvokeGraph
-  from context_pack import MARKER
+  from provoke.llm.backend import Backend
+  from provoke.llm.adapter import ChatAdapter
+  from provoke.workflow import ProvokeGraph
+  from provoke.evidence.context_pack import MARKER
   text='基因报告写着“意义未明变异”。对成年家属筛查有什么意义？'
   tools=self.tools();e=dict(evidence_id='PV26-S001:pdf_page:1',source_id='PV26-S001',source_sha256='frozen',pdf_pages=[1],original_text='OFFLINE_SIMULATED 遗传报告分类及成年家属筛查的原文。')
   tools.corpus.chunks=[copy.deepcopy(e)];tools.corpus.lexical=SimpleNamespace(rank=lambda query,eligible:eligible)
   tools.corpus.search=lambda query,*a,**kw:dict(status='ok',evidence=[dict(e,acquisition_queries=[query])],seed_hits=[e],coverage={},omitted=[],error=None)
   tools.corpus.read_source=lambda *a,**kw:dict(status='ok',evidence=[e],coverage={},omitted=[],error=None)
-  cfg=json.loads((FIXTURES.parents[1]/'config.example.json').read_text());cfg=copy.deepcopy(cfg)
+  cfg=json.loads((FIXTURES.parents[1]/'configs/config.example.json').read_text());cfg=copy.deepcopy(cfg)
   cfg['models']['qwen37'].update(auth_required=False,check_shared_slot=False)
   requests=[]
   def wire(url,body,headers,seconds):
@@ -118,7 +120,7 @@ class GeneticAdmission(unittest.TestCase):
     content=dict(text='OFFLINE_SIMULATED_FORMAL：针对本次报告问题，这是模拟正式正文。',support=dict(evidence_refs=[e['evidence_id']],fact_refs=[],calculation_ref=None,analysis_refs=[ref],basis='source_analysis'))
    msg=dict(role='assistant',content=json.dumps(content,ensure_ascii=False))
    return 200,json.dumps(dict(id='OFFLINE_'+str(len(requests)),model=body['model'],choices=[dict(index=0,message=msg,finish_reason='stop')],usage=dict(prompt_tokens=10,completion_tokens=10,total_tokens=20)))
-  with tempfile.TemporaryDirectory() as folder,patch('backend.wire',side_effect=wire),patch('socket.create_connection',side_effect=AssertionError('Offline only')):
+  with tempfile.TemporaryDirectory() as folder,patch('provoke.llm.backend.wire',side_effect=wire),patch('socket.create_connection',side_effect=AssertionError('Offline only')):
    backend=Backend('qwen37',cfg);backend.count_messages=lambda *a:100;backend.count_text=lambda *a:100
    graph=ProvokeGraph(ChatAdapter(backend=backend),tools,cfg,str(Path(folder)/'state.sqlite'))
    result=graph.single_turn('OFFLINE_GENETIC_ADMISSION','p',text,audience='doctor');graph.close()
@@ -166,7 +168,7 @@ class GeneticAdmission(unittest.TestCase):
   self.assertIsNone(tools.genetic_preparation(dict(subject_id='p',source_ids=['input_1']),st,'query'))
   out=tools.invoke('interpret_genetic_result',dict(subject_id='p',source_ids=['input_1'],evidence_ids=['PV26-S001:pdf_page:1']),st,lambda *a:calls.append(a))
   self.assertEqual(out['status'],'insufficient_data');self.assertEqual(out.get('mapping_reason'),'conflicting_classifications');self.assertFalse(calls)
-  from clinical_tools import _bound_genetic_classification
+  from provoke.clinical.tools import _bound_genetic_classification
   st['sources'][1]['text']='报告B-2检出MYH7意义未明变异。'
   e=_bound_genetic_classification(st['sources'],['input_1'],question=text)
   self.assertEqual(e['report_key'],'A-1');self.assertEqual(e['normalized_classification'],'LP')

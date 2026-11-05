@@ -2,90 +2,114 @@
 
 **A PROblem-oriented, Tool-Augmented Agent for Verifiable Orchestration of Knowledge and Evidence in HCM Consultation**
 
-Provoke is a single-turn research agent for adult hypertrophic cardiomyopathy (HCM) consultation. It combines source retrieval and reading, clinical-data grounding, registered risk calculation and reported-genetic-result interpretation. Each question starts from an independent state and produces one answer. A paired runner compares Provoke with the same language-model backbone.
+Provoke is a single-turn research agent for adult hypertrophic cardiomyopathy (HCM) consultation. It combines source retrieval and reading, clinical-data grounding, registered risk calculation and reported-genetic-result interpretation. Each question starts from an independent state and produces one answer.
 
-## Research configuration
+This repository contains the consultation system, resource preparation, offline tests and an optional same-backbone Base comparison command. It does not contain a scoring application, expert ratings, study question banks or statistical analysis pipeline.
 
-- Installation release: `provoke-publication-20261105-resources`. The clinical implementation remains frozen at `provoke-publication-20261105`; all earlier tags are retained.
-- Clinical base: adopted F evidence-reading implementation, including NYHA, age, measurement-method and natural genetic-classification binding fixes.
+## Release and scope
+
+- Release: `provoke-publication-20261105-layout`. Previous tags remain available.
+- Clinical implementation: adopted F evidence-reading implementation, including NYHA, age, measurement-method, genetic-classification and adult competitive-sports grounding fixes.
 - Model: `qwen3.7-flash-2026-07-15`, `enable_thinking=false`, temperature `0.2`, top-p `0.95`.
-- Agent actions use native function interfaces. Task understanding and formal synthesis use the existing JSON Schema stages.
-- The research entry is `single_turn.py`. Cross-turn memory and clinical deployment are outside this release's study scope.
+- Actions: native functions. Task understanding and formal synthesis retain their JSON Schema stages.
+- One question and its current information per consultation. Cross-turn dialogue and clinical deployment are outside this research scope.
 
-Version provenance and file hashes are in `RELEASE.json`. The clinical freeze includes the adult competitive-sports grounding and CLI exit-status corrections. This installation revision adds public resource metadata, verified local preparation and counting-service deployment. Clinical prompts, tool contracts, formulas, clinical admission definitions and recovery opportunities are unchanged.
+This revision reorganizes the package, separates consultation from optional comparison, and removes scoring UI dependencies. Clinical prompts, schemas, formulas, admission definitions, recovery opportunities and stopping protections remain unchanged. Provenance and file hashes are in [RELEASE.json](RELEASE.json).
 
-## Install and check
+## Repository layout
 
-The reference environment is Linux with Python 3.12.14 and CPU PyTorch. Use the recorded versions in `requirements.txt`. Node.js is needed only for the review-interface test.
+```text
+src/provoke/
+  cli.py                 Single-turn command
+  workflow.py            Checked Agent execution loop
+  task_planning.py       Task and required-work contracts
+  verification.py        Response and reference checks
+  presentation.py        Product identity and readable citations
+  clinical/              Facts, grounding, tools and calculators
+  evidence/              Retrieval, source reading and context assembly
+  llm/                   Provider adapter, transport and tool context
+  runtime/               Configuration, scheduling, budgets and save checks
+  baseline.py            Optional direct-model comparison implementation
+configs/                 Public templates and pinned requirements
+resources/               Source/model metadata, fingerprints and licenses
+scripts/                 Resource preparation, checks and paired reproduction
+tests/                   Offline regressions and synthetic fixtures
+examples/                Synthetic input format
+docs/                    Setup, architecture, outputs and publication
+```
 
-For native Windows/PowerShell, follow [First consultation on Windows](docs/WINDOWS.md), including the validated Python 3.12 package lock and fixed upstream CPU counter. The Linux commands below remain available for that platform.
+Every tracked file in this release is intended for public distribution. Private configuration, credentials, medical full text, model weights, indices and run outputs belong outside the checkout. Project-authored calculators are production code under `src/provoke/clinical/calculator/`.
+
+## Install
+
+Use Python 3.12 and a virtual environment outside the checkout. The original Linux environment used 3.12.14; Windows setup was also checked with 3.12.15. For PowerShell, follow [Windows setup](docs/WINDOWS.md).
 
 ```sh
-python3.12 -m venv .venv
-. .venv/bin/activate
-python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements-setup.txt
-python -B tools/check_release.py
+python3.12 -m venv /external/provoke-local/venv
+. /external/provoke-local/venv/bin/activate
+python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r configs/requirements-setup.txt
+python -m pip install --no-deps -e .
+python -B scripts/check_release.py
 python -B tests/run_offline.py
-node tests/test_review_ui.cjs
 ```
 
-Offline tests block model/counting/network access. They cover graph entry, binding, registered calculations, delivery, SQLite reread, isolation and budget behavior with simulated services. A passing test suite is an engineering result, not a clinical validation result. The reference-runtime checks do not replace testing a fresh installation on another platform.
+Offline tests block model, counting and network access. They cover actual entry, graph execution, grounding, registered calculations, answer delivery, SQLite reread, isolation and resource stops using explicitly simulated external services. Their success does not certify medical answers.
 
-Local Windows installation checks used CPython 3.12.15 and the recorded 76-package lock: both clean environments passed 102 offline tests. All 27 registered PDFs/714 extracted pages and 16 retrieval-model functional files were verified, and the full local index was rebuilt. The native counter and an explicitly simulated-provider run also exercised real local retrieval/counting, the registered entry, delivery and database reread. These installation checks do not establish medical answer quality; the original clinical limitations below remain.
+## Prepare resources
 
-## Prepare resources and configuration
+Follow [First consultation](docs/GETTING_STARTED.md), the [27-source acquisition list](resources/SOURCES.md), and [counting-service deployment](docs/COUNTING_SERVICE.md).
 
-Follow [First consultation](docs/GETTING_STARTED.md) from installation to the first saved answer. It includes fixed public model downloads, the [27-source acquisition list](resources/SOURCES.md), local PDF extraction/index/configuration preparation, and [CPU counting-service deployment](docs/COUNTING_SERVICE.md).
+An API key alone is insufficient. Prepare lawfully obtained registered PDFs and the local index; the pinned E5 encoder and BGE reranker; a separate compatible counting service and tokenizer model; access to the exact cloud answer model; and an external private configuration/output directory.
 
-The repository includes the project-authored calculators, curated source metadata and access/correction policies, page-text fingerprints, model configuration overlays and pinned model download identities. Medical full text and its text-containing index are not distributed because redistribution rights are unconfirmed. Obtain the registered PDFs lawfully, then use `tools/build_resources.py` to build them locally; missing or changed page text stops the build. Model weights and the native counter are acquired from their recorded upstream versions. See [resources and release contents](resources/README.md) and [third-party terms](resources/THIRD_PARTY.md).
+Redistribution rights for the medical full text and text-containing index are unconfirmed; they are not included. Public metadata, page-text fingerprints, model configuration overlays and acquisition/build scripts are included. The builder validates identities before emitting a usable private configuration. See [resources](resources/README.md) and [third-party terms](resources/THIRD_PARTY.md).
 
-An API key alone is insufficient. The local builder emits a private configuration and an explicit `dependencies.local.json` manifest; it does not modify or impersonate the original study fingerprints in `runtime/dependencies.json`. If you already have a lawfully usable original frozen snapshot, its original manifest remains supported. In both cases, keep credentials, private configuration, resources and outputs outside Git.
-
-After preparing resources and providing `DASHSCOPE_API_KEY` in the environment, check the actual counter and local environment:
+After preparing resources and supplying `DASHSCOPE_API_KEY` through the process environment:
 
 ```sh
-python -B tools/check_counting_service.py --url http://127.0.0.1:8091
-python -B tools/check_environment.py --config /absolute/private/config.local.json
+python -B scripts/check_counting_service.py --url http://127.0.0.1:8091
+python -B scripts/check_environment.py --config /external/private/config.local.json
 ```
 
-The counter check contacts only the counting service, without generating an answer. The environment check makes no service requests; it checks configuration, dependency versions, resource hashes and the external output location. Provider authentication is exercised only by an actual consultation. Do not edit hashes to bypass identity checks or silently substitute another source edition.
+The first command contacts only the counter. The environment check makes no service requests. Neither generates an answer or validates its medical quality.
 
-## Run
+## Run a consultation
+
+Save the question and available information in an external UTF-8 file:
 
 ```sh
-python -B single_turn.py --name study_001 --config /absolute/private/config.local.json --question-file /absolute/private/question.txt
-python -B single_turn.py --name paired_001 --config /absolute/private/config.local.json --cases examples/single_turn_cases.json --paired
+provoke --name first_consultation --config /external/private/config.local.json --question-file /external/private/question.txt
 ```
 
-The example is synthetic and illustrates the input format. Study batches use separately frozen question files and budgets. Each question has a unique consultation ID, no previous history, and the same original information in both paired arms. Each batch needs a new name. The template budget is for a small run; set larger study limits before execution.
+`python -B -m provoke` accepts the same arguments. Use `--cases examples/single_turn_cases.json` instead of `--question-file` for an explicit batch of independent questions. Each run requires a new name and empty consultation states.
 
-Run artifacts are stored outside the source tree. First responses, tool outcomes, unavailable work, failures and usage remain in the records. The runner does not replace unsuccessful answers with selected retries.
+The external run directory contains `answers.html`, `manifest.json`, `results.json`, `trace.jsonl`, `summary.json` and the state database. The cumulative budget database is also external. The answer page shows identified deliveries and technical status; it has no scoring controls and does not rewrite saved answers.
 
-Both `single_turn.py` and `compare.py` exit with code `0` only when the saved batch status is `complete`. Technical stops, isolated consultation failures and dependency skips return `1`; an unreadable or missing final record also cannot report success. Argument-parser usage errors retain code `2`. A completed limited/research-draft answer can still exit `0`: process success describes technical execution, not medical correctness. The Python `compare.execute()` API continues to return the output directory for callers to inspect.
+Exit `0` means the saved batch is technically complete. Isolated consultation failures, technical stops or dependency skips return `1`; argument errors return `2`. Limited/research-draft answers can be technically complete. Legal references and successful calculations do not establish medical correctness. First failures and all usage remain recorded; unknown execution, usage or cancellation follows the existing stop policy.
 
-## Workflow and artifacts
+## Optional Base comparison
 
-The execution loop is task understanding, action selection, checked preparation/tool execution and state update, followed by answer preparation, formal synthesis, program checks and persistence. Original questions, evidence, valid results and unresolved limitations enter the final request subject to full-request capacity.
+This entry is separate from normal consultation and does not run automatically:
+
+```sh
+python -B scripts/compare.py --name paired_001 --config /external/private/config.local.json --cases examples/single_turn_cases.json
+```
+
+Both arms receive the same question and information, use the same backbone and sampling, and maintain independent actual histories. Fix materials and limits before execution. See [reproduction boundaries](docs/REPRODUCIBILITY.md). This command generates answers and records, not scores or statistical conclusions.
+
+## Implementation and limitations
 
 - [Architecture and tools](docs/ARCHITECTURE.md)
 - [Answer fields and saved outputs](docs/OUTPUTS.md)
-- [Evaluation interfaces and study boundaries](docs/EVALUATION.md)
-- [Publication and maintenance](PUBLICATION.md)
+- [Publication and maintenance](docs/PUBLICATION.md)
 
-Formal model text, program-rendered result sections and the reading presentation are different layers. In particular, `first_answer` can contain program-rendered results; it is not a reliable model-only text field. Consult the output guide before exporting answers or scoring materials.
+The Agent submits task understanding, selects actions, prepares and executes checked tools, updates state, then prepares and generates a formal answer. Original questions, acquired evidence, valid results and unresolved limitations enter the final request within full-request capacity. The program checks implemented structural, grounding and persistence constraints; it does not certify clinical reasoning or complete evidence coverage.
 
-The runner automatically produces the existing seven-dimension v1 blank review page. The current four-item paper evaluation is a separate study protocol; its definitions and composite labels are documented in the evaluation guide. This repository contains neither expert scores nor the paper's statistical analysis pipeline.
+The study concerns adult HCM. Legacy pediatric arithmetic remains in the byte-preserved calculator source but is excluded from selectable Agent tools. Reported-variant interpretation does not independently reclassify variants.
 
-## Scope and limitations
+Recorded limitations include extending P/LP family-screening conclusions incorrectly to VUS findings, converting missing information into negative findings, overly categorical ICD conclusions based on a low model estimate, and inappropriate additional conditions in AF anticoagulation discussion. These remain answer-quality limitations. Original failures are preserved; packaging does not resolve them. Program-added result sections cannot substitute for correct use in the model body.
 
-The study concerns adult HCM. The selectable-tool list excludes the legacy pediatric risk tool; frozen pediatric arithmetic and regression functions remain as internal historical code. The adult model's published age boundary and the study population rule have different purposes.
-
-Reported-variant interpretation does not independently reclassify a variant. Program checks establish structural/reference or record consistency within their implemented scope; they do not certify medical correctness or complete evidence coverage. This software is intended for offline research, not clinical deployment.
-
-Integration testing has observed important interpretation errors, including inappropriate extension of family screening conclusions from pathogenic/likely pathogenic variants to a VUS, and unsupported conversion of missing patient information into negative findings. These remain known limitations; the adult grounding and command-line fixes do not resolve them. A valid calculation, successful tool call or legal reference identifier does not certify the discussion that follows.
-
-Local setup validation also retained overly categorical ICD conclusions based on a low model estimate and additional conditions in AF anticoagulation discussion. These are answer-interpretation limitations, not repaired by the installation revision. Technical completion and faithful use of a calculated number must be assessed separately from the treatment discussion.
+This software is for offline research, not clinical deployment.
 
 ## License
 
-Original Provoke code, including the project-authored frozen calculator implementation, is licensed under [Apache License 2.0](LICENSE). Copyright and attribution information is in [NOTICE](NOTICE). External medical sources, model weights and separately installed dependencies retain their respective terms.
+Original Provoke code, including team-authored frozen calculators, is licensed under [Apache-2.0](LICENSE). Attribution is in [NOTICE](NOTICE). External sources, model weights and dependencies retain their own terms.

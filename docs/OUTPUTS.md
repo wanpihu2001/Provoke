@@ -1,6 +1,6 @@
 # Saved outputs and answer identity
 
-A run creates an external input/configuration directory and an external run directory. The latter contains `manifest.json`, `results.json`, `trace.jsonl`, `summary.json`, the checkpoint database and review artifacts. The cumulative budget database is also outside the source tree. Consult the actual run paths reported by the runner.
+A run creates an external input/configuration directory and an external run directory. The latter contains `manifest.json`, `results.json`, `trace.jsonl`, `summary.json`, the checkpoint database and the read-only `answers.html`. The cumulative budget database is also outside the source tree. Consult the actual run paths reported by the runner.
 
 ## Text layers
 

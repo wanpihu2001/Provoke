@@ -1,7 +1,9 @@
-import copy,json,unittest
+import copy
+import json
+import unittest
 from pathlib import Path
-from clinical_state import normalize_fact,validate_fact,merge_facts,source_spans,ground_fact
-from tool_inputs import method_value,score_inputs
+from provoke.clinical.state import normalize_fact,validate_fact,merge_facts,source_spans,ground_fact
+from provoke.clinical.inputs import method_value,score_inputs
 
 class NyhaBinding(unittest.TestCase):
  def fact(self,text,value='III',**changes):
