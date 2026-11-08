@@ -6,6 +6,7 @@ import time
 from langchain_core.messages import ToolMessage, HumanMessage, SystemMessage, AIMessage, convert_to_messages
 from provoke.llm.backend import bounded, counting_budget, CountingDeadline
 from provoke.clinical.context import clinical_view
+from provoke.clinical.state import observation_covered
 from provoke.task_planning import Consultation, work_results, current_work
 from pydantic import ValidationError
 from provoke.evidence.conditions import source_metadata, evidence_scope
@@ -826,8 +827,7 @@ def compose_context(self, state: dict, stage: str, system: str) -> list:
                 for name, contract in self.tools.contracts.items() if name != 'calculate_risk_kids' and any(t['tool_name']==name for t in state['tools'])} if self.tools else {}
     selected = clinical_view(state['facts'], state['patient_id'])
     selected_ids = {f['id'] for f in selected}
-    literal = [o for o in state['observations'][-60:] if not any(
-        f['source_id'] == o['source_id'] and f['value'] == o['value'] and f['unit'] == o['unit'] for f in state['facts'] if f['active'])]
+    literal = [o for o in state['observations'][-60:] if not any(observation_covered(o, f) for f in state['facts'])]
     current_evidence_ids = {e['evidence_id'] for t in state['tools'] for e in t['model_result'].get('evidence', [])}
     prior_evidence = []
     for item in reversed(state['evidence']) if stage != 'synthesis' else []:

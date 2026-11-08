@@ -147,7 +147,7 @@ def execute(name: str, smoke=False, resume=False, config_path=None, cases_path=N
         raise ValueError('Isolation evaluation must start with a new batch and ledger')
     ledger = batch_ledger(outputs / (name+'_budget.sqlite' if config_path else 'diagnostic_budget.sqlite'), config)
     counter = budget_backend(model, config, lambda _: None, ledger, {'run': name, 'purpose': 'token_count_only'})
-    frozen = redact(snapshot(ROOT, config,development=bool(config_path)), counter.key)
+    frozen = redact(snapshot(ROOT, config), counter.key)
     run_rng = random.Random(SEED)
     orders = {c['id']: (['base', 'agent'] if (i + run_rng.randrange(2)) % 2 else ['agent', 'base']) if base_slots else ['agent']
               for i, c in enumerate(ordered)}
@@ -201,12 +201,17 @@ def execute(name: str, smoke=False, resume=False, config_path=None, cases_path=N
         with trace_lock, (target / 'trace.jsonl').open('a', encoding='utf-8') as stream:
             stream.write(json.dumps(redact(dict(context, **event), counter.key), ensure_ascii=False) + '\n')
 
-    corpus = Corpus(config['assets_dir'], config['index_dir'], config['encoder_path'], counter.count_text, config['evidence_tokens'], **corpus_options(config,trace))
-    manifest['source_catalog']=corpus.sources
-    save(target/'manifest.json',manifest)
-    tools = ClinicalTools(corpus, config['assets_dir'])
     stopped = None
-    for case in ordered:
+    try:
+        corpus = Corpus(config['assets_dir'], config['index_dir'], config['encoder_path'], counter.count_text, config['evidence_tokens'], **corpus_options(config,trace))
+        manifest['source_catalog']=corpus.sources
+        save(target/'manifest.json',manifest)
+        tools = ClinicalTools(corpus, config['assets_dir'])
+    except Exception as exc:
+        data['initialization_error'] = redact(f'{type(exc).__name__}: {exc}', counter.key)
+        stopped = 'initialization_failed: ' + data['initialization_error']
+        trace(dict(event='initialization_failed', error=data['initialization_error']))
+    for case in [] if stopped else ordered:
         conversation = case.get('conversation_id', case['id'])
         if policy and arms == ['agent'] and conversation in data.get('terminated_conversations', {}):
             data.setdefault('not_run_dependencies', []).append(dict(case_id=case['id'], arm='agent',
@@ -352,7 +357,7 @@ def execute(name: str, smoke=False, resume=False, config_path=None, cases_path=N
     data['wall_segments_seconds'].append(time.monotonic() - start)
     save(target / 'results.json', data)
     summary = render(target)
-    current_freeze = redact(snapshot(ROOT, config,development=bool(config_path)), counter.key)
+    current_freeze = redact(snapshot(ROOT, config), counter.key)
     fixed_files_unchanged = (not cases_path or sha(Path(cases_path)) == manifest['cases_file_sha256']) and (
         not config.get('_config_path') or sha(Path(config['_config_path'])) == config['_config_sha256'])
     summary.update(round_ledger=ledger.snapshot(), dependency_manifest_before_sha256=frozen['baseline_sha256'],

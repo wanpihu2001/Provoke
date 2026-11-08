@@ -1,4 +1,4 @@
-"""Goal-based clinical task contracts; capability names do not encode diseases."""
+"""Current-turn consultation contracts and derived work views."""
 from typing import Literal
 import copy
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,14 +14,12 @@ COMMUNICATION = ('围绕用户本轮想理解、解读、比较、核对、准�
     '未完成工作如实用自然语言解释，不归咎患者，不在临床正文展示状态码、JSON字段或工具失败术语。')
 
 
-
 PROVOKE_OPENING = '我是Provoke，您的肥厚型心肌病智能助手。'
 ANSWER_STYLE = ('在任何标题之前，正文第一段先用一句简短自然的话回应本次实际诉求，随后再进入标题和回答；不复述病史、不预写医学结论，也不重复产品固定身份句。'
     '围绕用户实际子问题作答，每个问题先直接回答，再给必要理由和就近的适用条件；标题随问题变化，避免疾病知识目录式综述。'
     '下一步说明先核对什么、依据结果再考虑什么、哪些变化需提前或急诊就医；利用已提供的资料，不把缺少个体评估变成通用数字处方或净获益保证。'
     '计算结果连起采用资料、结局、时间窗、真实数值、组别和用途；比较检测先讲各自目的。未问到且不改变当前处理的机制、人群患病率和治疗支线可以省略。'
     '使用短段落、必要的小标题、加粗、编号和列表，不使用表格；保留关键数值、适用条件和实际子问题，不因取消表格删减内容。')
-
 
 
 def user_requested_end(question: str) -> bool:
@@ -98,85 +96,6 @@ class Consultation(BaseModel):
         return accepted, records
 
 
-class Goal(BaseModel):
-    model_config = ConfigDict(extra='ignore')
-    id: str
-    objective: str
-    priority: Literal['primary', 'secondary']
-    task_type: str
-    success_criteria: list[str]
-
-
-class InformationNeed(BaseModel):
-    model_config = ConfigDict(extra='ignore')
-    id: str
-    goal_ids: list[str]
-    kind: Literal['patient_data', 'evidence', 'original_source', 'source_conditions', 'longitudinal', 'calculation']
-    description: str
-    fields: list[str] = Field(default_factory=list, description='Optional attention topics only; empty or omitted does not supply patient facts or satisfy tool inputs.')
-    blocks: list[str] = Field(default_factory=list, description='Only dependent conclusions/actions, never a global refusal flag.')
-    source_types: list[str] = Field(default_factory=list)
-    time_sensitive: bool = False
-    as_of: str | None = None
-    region: str | None = None
-
-
-class TaskPlan(BaseModel):
-    model_config = ConfigDict(extra='forbid')
-    goals: list[Goal] = Field(min_length=1, max_length=6)
-    audience: Literal['doctor', 'patient', 'family', 'unknown']
-    subject_id: str
-    urgency: Literal['routine', 'prompt', 'emergency'] = 'routine'
-    needs: list[InformationNeed] = Field(max_length=12)
-    answerable_now: list[str]
-    unresolved: list[str]
-    end_consultation: bool
-
-
-def reconcile_plan(plan: dict, state: dict) -> dict:
-    plan = TaskPlan.model_validate(plan).model_dump()
-    goal_ids = {g['id'] for g in plan['goals']}
-    if len(goal_ids) != len(plan['goals']) or any(set(n['goal_ids']) - goal_ids for n in plan['needs']):
-        raise ValueError('Unique goals and valid goal bindings required')
-    if state.get('reports') and any(n['kind'] in ('longitudinal','calculation','source_conditions') for n in plan['needs']) and not any(n['kind']=='patient_data' for n in plan['needs']):
-        plan['needs'].insert(0, dict(id='report_data', goal_ids=list(goal_ids), kind='patient_data',
-            description='Ground the supplied reports', fields=[], blocks=['report_interpretation']))
-    # An explicit end can suppress work, but only when supported by the actual message.
-    plan['end_consultation'] = bool(plan['end_consultation'] and user_requested_end(state['question']))
-    if plan['end_consultation'] or plan['urgency'] == 'emergency':
-        plan['needs'] = []
-    return plan
-
-
-def task_progress(plan: dict, tools: list[dict], outcomes: list[dict]) -> dict:
-    """Execution is evidence of work, never a certificate of goal fulfillment."""
-    reported = {o['goal_id']: o for o in outcomes}
-    goals = [dict(g, outcome=reported.get(g['id'], {'status': 'unassessed'})) for g in plan.get('goals', [])]
-    status = ('unassessed' if not outcomes else 'model_reported_complete' if all(
-        g['outcome']['status'] == 'addressed' for g in goals) else 'partial_or_unresolved')
-    return {'completion_status': status, 'goals': goals,
-        'executed_capabilities': sorted({t['metadata'].get('capability', t['tool_name']) for t in tools
-            if t.get('status') in ('ok', 'partial') and t.get('metadata')}),
-        'medical_task_completion': 'pending_developer_and_independent_review'}
-
-
-def needed_capabilities(state: dict) -> set[str]:
-    return {n['kind'] for n in state['task'].get('needs', [])}
-
-
-def remaining_tools(state: dict, tools) -> list[str]:
-    capabilities = needed_capabilities(state)
-    if 'evidence' in capabilities:
-        capabilities.add('original_source')
-    completed = {t['tool_name'] for t in state['tools'] if t['status'] in ('ok', 'partial')}
-    names = [name for name, contract in tools.contracts.items() if contract.get('capability') in capabilities and name not in completed]
-    if 'source_conditions' in capabilities:
-        names += [n for n in ('search_evidence', 'read_source') if n not in completed and n not in names]
-        if 'extract_report' in tools.contracts and 'extract_report' not in completed and state.get('pending_source_ids'):
-            names.append('extract_report')
-    return names
-
-
 def recoverable_sources(state: dict) -> list[str]:
     attempts = [t for t in state.get('tools', []) if t['tool_name']=='extract_report']
     return [sid for sid in state.get('pending_source_ids', []) if sum(
@@ -219,30 +138,6 @@ def selectable_tools(state: dict, tools) -> list[str]:
     if 'match_source_conditions' in names and not state.get('evidence'):
         names.remove('match_source_conditions')
     return names
-
-
-def reconcile_task(plan: dict, state: dict) -> dict:
-    """Historical Phase 2B compatibility only; explicit user directives and patient updates outrank a fallible model plan."""
-    import re
-    from provoke.clinical.toolbox import _LABELS, _UNKNOWN
-    plan = dict(plan)
-    question = state['question']
-    mentions = sum(bool(re.search(pattern, question, re.I)) for pattern in _LABELS.values())
-    scalar = bool(re.search(r'\d+(?:\.\d+)?\s*(?:mm|cm|岁|%|years?)', question, re.I))
-    update = mentions and (scalar or re.search(_UNKNOWN + r'|不知道|更正|纠正', question, re.I))
-    plan['extract_needed'] = bool(plan.get('extract_needed') or state.get('reports') or
-                                 (update and (state.get('facts') or mentions >= 2)))
-    plan['evidence_needed'] = bool(plan.get('evidence_needed') or re.search(r'请.{0,8}(?:检索|查.{0,3}指南|查阅.{0,4}指南)|检索(?:指南|证据|并)|循证', question))
-    plan['original_needed'] = bool(plan.get('original_needed') or re.search(r'展开.{0,8}(?:原文|指南)|调用\s*read_source|只读取', question))
-    if re.search(r'暂不|不要|不需要', question) and re.search(r'(?:暂不|不要|不需要).{0,6}计算', question):
-        plan['adult_risk_requested'] = False
-    plan['end_consultation'] = bool(plan.get('end_consultation') and user_requested_end(question))
-    if plan['end_consultation']:
-        plan.update(extract_needed=False, evidence_needed=False, original_needed=False, adult_risk_requested=False)
-    return plan
-
-
-
 
 
 def work_results(state: dict, tools) -> dict:

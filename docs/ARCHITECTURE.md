@@ -44,6 +44,8 @@ The fixed LLM interprets the task, proposes actions/parameters, performs model-a
 
 State contains accepted task information, supplied sources, facts/observations, evidence, calculations/analyses, pending work, errors and consumption. Validity and object/dependency checks determine reuse. The single-turn entry rejects seeded prior history and reuse of a saved consultation ID.
 
+Program checks validate records, bindings and delivery consistency; they do not call an answer-review model or certify clinical correctness.
+
 Clinical preparation uses the existing executor. Selecting a calculator does not authorize guessed inputs; missing and conflicting inputs remain explicit. Final evidence assembly preserves original text/provenance, valid tool results and unresolved limitations within request capacity. Coverage of a source and correctness of a clinical inference are evaluated separately.
 
 ## Code map

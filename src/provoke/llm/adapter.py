@@ -1,4 +1,4 @@
-"""LangChain model interface over the verified, non-retrying Phase 2A transport."""
+"""LangChain model interface over bounded, non-retrying provider transport."""
 import copy
 import json
 from typing import Any, Sequence

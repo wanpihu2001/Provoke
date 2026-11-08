@@ -2,7 +2,7 @@
 
 ## 发布版本
 
-接入发布版本为`provoke-publication-20261105-layout`；临床实现仍冻结于`provoke-publication-20261105`，全部旧标签保留。接入修订仅加入公开资源元数据、固定上游模型准备、本地PDF/索引/配置构建、Linux及原生Windows计数服务说明与检查、Windows依赖锁定及本地上传步骤；本次另完成包结构和咨询/比较依赖整理、移除评分组件，不改变临床定义、提示、工具契约、公式、额度或恢复政策。遗传条件解释错误仍为已知局限，不记作接入修订成果。
+发布版本为`provoke-publication-20261108`（包版本`0.1.1`），上一版为`provoke-publication-20261105-layout`；全部旧标签保留。此版修复特殊字符路径的数据库只读核对、同值不同对象/位置观察的保存与发送，以及资源初始化失败后的批次闭合；移除关闭的AnswerCheck和确认无调用的旧路径，校正默认计数端口和失效说明。现行临床提示、Schema、公式、接纳规则、模型配置及恢复/停止政策保持不变。历史论文数据与首次回答不回改；遗传条件解释等医学局限仍保留。
 
 ## GitHub内容
 
@@ -35,7 +35,7 @@ $ProvokeRepo = (Get-Location).Path.Replace('\', '/')
 git -c "safe.directory=$ProvokeRepo" -C $ProvokeRepo status
 git -c "safe.directory=$ProvokeRepo" -C $ProvokeRepo remote add origin https://github.com/YOUR_ACCOUNT/Provoke.git
 git -c "safe.directory=$ProvokeRepo" -C $ProvokeRepo push -u origin main
-git -c "safe.directory=$ProvokeRepo" -C $ProvokeRepo push origin provoke-publication-20261105-layout
+git -c "safe.directory=$ProvokeRepo" -C $ProvokeRepo push origin provoke-publication-20261108
 ```
 
 上面的`safe.directory`仅对该次命令信任这个明确指定的本地仓库，不修改全局Git配置。若已经有`origin`，先核对它的地址，不重复添加或覆盖。首次推送时完成GitHub账户认证，不把模型API密钥当作GitHub凭据。只推送`main`与本次正式标签，不必上传全部开发分支。可随后在GitHub的Releases页面选择该标签发布版本说明；不附加指南、权重、私有配置、数据库或历史运行压缩包。

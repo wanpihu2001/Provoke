@@ -1,14 +1,11 @@
-"""Bounded tool dispatch with conservative, text-grounded scalar provenance checks."""
-import copy
+"""Clinical argument validation, text grounding and frozen calculator loading."""
 import importlib.util
 import json
 import math
 from pathlib import Path
 import re
-import time
 
 
-TOOLBOX_VERSION = "phase2a-toolbox-20261011"
 _CATALOG = json.loads((Path(__file__).parent / "contracts.json").read_text(encoding="utf-8"))
 _PARAMETERS = {row["function_schema"]["function"]["name"]:
                row["function_schema"]["function"]["parameters"] for row in _CATALOG["tools"]}
@@ -289,81 +286,9 @@ def _provenance_reason(field, value, records, messages):
     return None
 
 
-def ground_calculator_action(action, messages):
-    """Reuse the frozen provenance checker without asking the model to invent quotes."""
-    result = copy.deepcopy(action)
-    if result.get('tool_name') != 'calculate_adult':
-        return result
-    result['argument_context'] = []
-    units = {'age_years': 'years', 'max_wall_thickness_mm': 'mm', 'la_diameter_mm': 'mm',
-             'lvot_gradient_mmhg': 'mmHg', 'lvef_percent': '%'}
-    for field, value in result['arguments'].items():
-        if value is None:
-            continue
-        found = False
-        for index in reversed(range(len(messages))):
-            for quote in _clauses(messages[index]):
-                if not quote.strip():
-                    continue
-                item = dict(field=field, value=value, status='known', origin='user_statement',
-                            message_index_or_report_location=index + 1, quote=quote,
-                            unit=units.get(field), measurement_condition=quote if field == 'lvot_gradient_mmhg' else None)
-                if _provenance_reason(field, value, [item], messages) is None:
-                    result['argument_context'].append(item)
-                    found = True
-                    break
-            if found:
-                break
-    return result
-
-
 class Toolbox:
     def __init__(self, corpus, assets_dir):
         self.corpus = corpus
         spec = importlib.util.spec_from_file_location("_six_group_adult", Path(assets_dir) / "calculator/adult_tool.py")
         self.adult = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.adult)
-
-    def dispatch(self, action, user_messages, call_id):
-        start = time.monotonic()
-        event = dict(call_id=call_id, tool_name=None, tool_version=TOOLBOX_VERSION,
-                     arguments=None, argument_context=[], raw_result=None, status="invalid_action",
-                     elapsed_seconds=0.0, entered_final_context=False)
-        try:
-            _json_value(action)
-            if type(action) is dict:
-                event.update(tool_name=action.get("tool_name"), arguments=copy.deepcopy(action.get("arguments")),
-                             argument_context=copy.deepcopy(action.get("argument_context", [])))
-            validate_action(action)
-            if action["action"] != "tool":
-                raise ValueError("dispatch requires a tool action")
-        except (ValueError, TypeError, RecursionError) as exc:
-            event["raw_result"] = {"status": "invalid_action", "error": str(exc)}
-            event["elapsed_seconds"] = time.monotonic() - start
-            return event
-        try:
-            name, arguments = action["tool_name"], copy.deepcopy(action["arguments"])
-            if name == "calculate_adult":
-                messages = [m if type(m) is str else m["content"] for m in user_messages
-                            if type(m) is str or (type(m) is dict and m.get("role") == "user" and type(m.get("content")) is str)]
-                rejected = []
-                for field, value in arguments.items():
-                    if value is None:
-                        continue
-                    records = [item for item in event["argument_context"] if item["field"] == field]
-                    reason = _provenance_reason(field, value, records, messages)
-                    if reason:
-                        arguments[field] = None
-                        rejected.append(dict(field=field, rejected_value=value, reason=reason))
-                event.update(tool_version=self.adult.TOOL_VERSION, effective_arguments=arguments,
-                             provenance_rejections=rejected)
-                result = self.adult.calculate_adult(arguments)
-            elif name == "search_evidence":
-                result = self.corpus.search(arguments["query"], source_ids=arguments.get("source_ids"))
-            else:
-                result = self.corpus.read_source(arguments["source_id"], arguments["pdf_pages"])
-            event.update(raw_result=result, status=result["status"])
-        except Exception as exc:
-            event.update(status="failed", raw_result={"status": "failed", "error": f"{type(exc).__name__}: {exc}"})
-        event["elapsed_seconds"] = time.monotonic() - start
-        return event

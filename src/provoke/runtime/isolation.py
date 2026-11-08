@@ -11,7 +11,7 @@ POLICY = "saved_completed_action_failure_v2"
 def other_checkpoints(path, conversation):
     if not path.exists():
         return {}
-    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         if db.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
             raise ValueError("checkpoint database integrity failure")
         result = {}

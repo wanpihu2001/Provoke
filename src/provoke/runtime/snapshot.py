@@ -7,7 +7,7 @@ import subprocess
 import sys
 from provoke.runtime.config import sha
 
-def snapshot(root: Path, config: dict, development=False) -> dict:
+def snapshot(root: Path, config: dict) -> dict:
     if config.get('dependency_manifest'):
         manifest=Path(config['dependency_manifest'])
         if not manifest.is_absolute():manifest=root/manifest

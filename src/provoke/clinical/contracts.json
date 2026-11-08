@@ -242,6 +242,5 @@
     "failed",
     "partial"
   ],
-  "retrieval_result_schema": "contracts/retrieval_result.schema.json",
-  "note": "Input/output contracts are frozen; new retrieval executor and end-to-end Agent are not yet implemented."
+  "note": "This file provides the base tool catalog and argument-context metadata; runtime interfaces are extended in clinical/tools.py, validated in workflow.py and converted in llm/adapter.py."
 }

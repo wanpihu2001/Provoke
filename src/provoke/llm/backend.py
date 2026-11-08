@@ -12,8 +12,6 @@ import time
 import urllib.error
 import urllib.request
 
-from provoke.clinical.toolbox import _CATALOG, validate_action
-
 
 def redact(value, key):
     if isinstance(value, str):
@@ -36,60 +34,6 @@ def load_key(config):
     if not match:
         raise ValueError('No literal credential found; credential script is never executed')
     return match.group(1)
-
-
-def native_tools():
-    tools = [copy.deepcopy(row['function_schema']) for row in _CATALOG['tools']]
-    # Control decisions share the wire protocol; they never enter clinical dispatch.
-    for name, description, properties, required in [
-        ('answer', '结束控制阶段，下一阶段会生成答案。只提交ready=true，禁止添加answer字段或回答正文。',
-         {'ready': {'type': 'boolean', 'enum': [True]}}, ['ready']),
-        ('clarify', '缺失关键患者事实，进入澄清回答阶段。',
-         {'information_gap': {'type': 'string', 'maxLength': 500}}, ['information_gap'])]:
-        tools.append({'type': 'function', 'function': {'name': name, 'description': description,
-            'parameters': {'type': 'object', 'properties': properties, 'required': required,
-                           'additionalProperties': False}}})
-    return tools
-
-
-def normalize_response(response, protocol):
-    choices = response.get('choices', [])
-    if len(choices) != 1:
-        raise ValueError('Exactly one response choice required')
-    message = choices[0]['message']
-    if protocol == 'native':
-        calls = message.get('tool_calls')
-        if not isinstance(calls, list) or not calls:
-            raise ValueError('Native control response requires function calls')
-        actions, ids = [], set()
-        for call in calls:
-            cid = call.get('id')
-            if not isinstance(cid, str) or not cid or cid in ids or call.get('type') != 'function':
-                raise ValueError('Invalid or duplicate function call ID')
-            ids.add(cid)
-            function = call['function']
-            arguments = json.loads(function['arguments'])
-            if function['name'] == 'answer':
-                if not isinstance(arguments, dict) or set(arguments) != {'ready'} or arguments['ready'] is not True:
-                    raise ValueError('answer requires only ready=true')
-                action = {'action': 'answer'}
-            elif function['name'] == 'clarify':
-                if not isinstance(arguments, dict) or set(arguments) != {'information_gap'}:
-                    raise ValueError('clarify requires only information_gap')
-                action = {'action': 'clarify', **arguments}
-            else:
-                action = {'action': 'tool', 'tool_name': function['name'], 'arguments': arguments}
-            validate_action(action)
-            actions.append(action)
-        if len(actions) > 1 and any(a['action'] != 'tool' for a in actions):
-            raise ValueError('Control and clinical actions cannot be mixed')
-        return actions
-    if protocol == 'json_schema':
-        content = re.sub(r'<think>\s*</think>', '', message.get('content', '')).strip()
-        action = json.loads(content)
-        validate_action(action)
-        return [action]
-    raise ValueError('Unverified protocol')
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -195,7 +139,7 @@ class Backend:
         start = time.monotonic()
         self.number += 1
         threshold = self.config.get('token_budget_policy') == 'usage_threshold'
-        cap = 0 if threshold else max_tokens or self.config['controller_max_tokens' if stage == 'control' else 'final_max_tokens']
+        cap = 0 if threshold else max_tokens or self.config['final_max_tokens']
         request = dict(model=self.spec['model'], messages=messages,
                        temperature=self.config['temperature'], top_p=self.config['top_p'], stream=False)
         if not threshold:
@@ -258,13 +202,7 @@ class Backend:
                     raise ValueError('Incomplete model response: ' + str(choice.get('finish_reason')))
                 if stage == 'final' and (choice.get('finish_reason') != 'stop' or message.get('tool_calls')):
                     raise ValueError('Final answer contains unexecuted function calls')
-                if stage == 'control':
-                    try:
-                        row['actions'] = normalize_response(response, self.spec['protocol'])
-                    except (ValueError, KeyError, TypeError) as exc:
-                        row['status'] = 'invalid_action'
-                        row['error'] = str(exc)
-                elif tools:
+                if tools:
                     if not message.get('tool_calls') and not (stage=='decision' and request['tool_choice']=='auto' and choice.get('finish_reason')=='stop' and content.strip()):
                         raise ValueError('Structured stage requires function calls')
                     row['native_calls'] = message.get('tool_calls', [])
@@ -272,8 +210,7 @@ class Backend:
                     raise ValueError('Empty final answer')
                 else:
                     row['answer'] = content
-                if row['status'] != 'invalid_action':
-                    row['status'] = 'completed'
+                row['status'] = 'completed'
         except Exception as exc:
             row['error'] = f'{type(exc).__name__}: {exc}'
             row['status'] = ('response_validation_error' if 'http_status' in row else 'transport_error') if row['model_attempt'] else 'preflight_failed'

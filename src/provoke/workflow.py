@@ -14,13 +14,13 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from provoke.llm.backend import bounded, counting_budget, CountingDeadline
 from provoke.llm.adapter import ModelFailure, to_wire
 from provoke.evidence.context_pack import MARKER, pack_context, synthesis_original_records, evidence_view, condition_view, genetic_failure_view, compose_context
-from provoke.clinical.state import merge_facts, invalidate_calculations, source_subject, register_withdrawals, invalidate_observations,is_correction
+from provoke.clinical.state import merge_facts, merge_observations, invalidate_calculations, source_subject, register_withdrawals, invalidate_observations,is_correction
 from provoke.clinical.context import clinical_view
 from provoke.task_planning import COMMUNICATION, Consultation, selectable_tools, reusable_calculations, recoverable_sources, requires_evidence, work_results, question_subject_ids, user_requested_end, previous_unfinished_work
 from provoke.clinical.tools import validate_result, diagnostic_json, ToolInputError, unrelated_report_correction, genetic_analysis_current, terminal_tool_result
 from provoke.clinical.inputs import SCORE_TOOLS
 from provoke.clinical.toolbox import _check_arguments
-from provoke.verification import ClinicalResponse, ClinicalText, section_contract_valid, verify_answer, prepare_delivery, response_schema, CHECK_INSTRUCTION, answer_check_material, answer_check_schema, validate_answer_check
+from provoke.verification import ClinicalResponse, ClinicalText, section_contract_valid, verify_answer, prepare_delivery, response_schema
 from provoke.verification import quantitative_context, quantitative_scope
 from provoke.llm.tool_context import model_result
 
@@ -73,7 +73,6 @@ class State(TypedDict, total=False):
     analyses: list[dict]
     delivery: dict
     processed_source_ids: list[str]
-    answer_check: dict
     synthesis_context: dict
     research_can_continue: bool
     calculation_preparation_enabled: bool
@@ -128,8 +127,8 @@ def turn_can_continue(result: dict, dependent=False) -> bool:
 
 class ProvokeGraph:
     def __init__(self, model, tools, config: dict, checkpoint_path: str, trace=None):
-        if config.get('delivery_mode')=='research_draft' and config.get('answer_check_enabled'):
-            raise ValueError('Research draft configuration must explicitly disable automatic model audit')
+        if config.get('answer_check_enabled'):
+            raise ValueError('Automatic model checking is not supported')
         backend = getattr(model, 'backend', None)
         budget_keys = ('context_tokens','token_budget_policy') + (() if config.get('token_budget_policy')=='usage_threshold' else ('final_max_tokens',))
         if backend and any(backend.config.get(k) != config.get(k) for k in budget_keys):
@@ -244,7 +243,7 @@ class ProvokeGraph:
                      calculation_preparation_enabled=bool(self.config.get('calculation_preparation')),
                      context_evidence_ids=[], context_condition_quotes=[], execution_halted=False,
                      clarification=None, first_answer=None, delivered_answer=None, structured_answer=None, verification={}, status='running',
-                     node_status={'intake': 'completed'}, task={}, understanding_auxiliary={}, task_progress={}, stop_reason=None, delivery={}, answer_check={}, synthesis_context={}, research_can_continue=False,
+                     node_status={'intake': 'completed'}, task={}, understanding_auxiliary={}, task_progress={}, stop_reason=None, delivery={}, synthesis_context={}, research_can_continue=False,
                      previous_work=previous, retry_decision=False, deadline=time.time() + self.config['turn_seconds'])
         state['action_resubmission'] = {}
         state['initial_preparation_done'] = False
@@ -347,11 +346,10 @@ class ProvokeGraph:
         if backend and getattr(backend, 'spec', {}).get('stop_on_protocol_error') and any(
                 e.get('stage') in ('understanding_contract', 'action_contract', 'decision') for e in state['errors']):
             state['execution_halted'] = True
-        audit = bool(self.config.get('answer_check_enabled'))
         threshold = self.config.get('token_budget_policy') == 'usage_threshold'
-        reserved_calls = (0 if stage=='answer_check' else 1 if stage=='synthesis' else 2) if audit else int(stage!='synthesis')
+        reserved_calls = int(stage!='synthesis')
         if stage == 'understanding' and self.config.get('independent_understanding') is True:reserved_calls += 1  # Keep room for the subsequent action and formal answer.
-        reserved_seconds = (0 if stage=='answer_check' else self.config.get('answer_check_seconds',90) if stage=='synthesis' else self.config['final_reserve_seconds']) if audit else (self.config['final_reserve_seconds'] if stage!='synthesis' else 0)
+        reserved_seconds = self.config['final_reserve_seconds'] if stage!='synthesis' else 0
         remaining = state['deadline'] - time.time() - reserved_seconds
         consumed = sum(call_tokens(c) if call_tokens(c) is not None else c.get('reserved_tokens',0) for c in state['calls'])
         limit = self.config['max_model_calls'] - reserved_calls
@@ -364,7 +362,7 @@ class ProvokeGraph:
             reason = 'cancellation_unconfirmed' if uncertain else 'execution_halted' if state['execution_halted'] else 'backend_halted'
             state['errors'].append({'stage': stage, 'error': reason})
             return None
-        cap = self.config.get('answer_check_max_tokens',3072) if stage=='answer_check' else self.config.get('planning_max_tokens', 2304) if stage.startswith('understanding') else self.config.get('extraction_max_tokens', 4096) if stage.startswith(('extraction', 'conditions','genetics')) else self.config[
+        cap = self.config.get('planning_max_tokens', 2304) if stage.startswith('understanding') else self.config.get('extraction_max_tokens', 4096) if stage.startswith(('extraction', 'conditions','genetics')) else self.config[
             'final_max_tokens' if stage == 'synthesis' else 'controller_max_tokens']
         if threshold:cap = 0
         attempted = False
@@ -400,34 +398,25 @@ class ProvokeGraph:
                     if hasattr(self.model, 'count_request'):
                         return self.model.count_request(items, schemas, stage)
                     return backend.count_messages(to_wire(items), schemas or None)
-                if stage=='answer_check':
-                    with counting_budget(backend, min(remaining,self.config['controller_seconds'])):
-                        estimate = count(messages)
-                    if estimate+cap > self.config['context_tokens']:
-                        state['node_status'][stage]='input_capacity_exceeded'
-                        self.trace(dict(event='answer_check_capacity',input_tokens_estimated=estimate,output_reserve=cap,context_tokens=self.config['context_tokens'],omitted=False))
-                        return None
-                    packed=dict(input_tokens_estimated=estimate,evidence_ids=state['context_evidence_ids'],condition_quotes=state.get('context_condition_quotes',[]),omitted=False)
-                else:
-                    # Count synchronously so the caller cannot abandon a live count registration.
-                    with counting_budget(backend, min(remaining, self.config['controller_seconds'])):
-                        messages, packed = pack_context(messages, self.config['context_tokens'] - cap, count, stage=stage)
-                    state['context_evidence_ids'] = packed['evidence_ids']
-                    state['context_condition_quotes'] = packed['condition_quotes']
-                    if self.config.get('evidence_flow') and stage in ('decision','understanding'):
-                        # Actual current request cost is a conservative acquisition allowance; synthesis repacks against its full wire request.
-                        core=copy.deepcopy(messages)
-                        for i,m in enumerate(core):
-                            if isinstance(m,HumanMessage) and m.content.startswith(MARKER):
-                                data=json.loads(m.content[len(MARKER):])
-                                if 'source_originals' in data:data['source_originals']=[]
-                                core[i]=m.model_copy(update={'content':MARKER+json.dumps(data,ensure_ascii=False,separators=(',',':'))})
-                        # Capacity probing must not replace the schema bound to the real packed request.
-                        request_tools=copy.deepcopy(tools)
-                        try:
-                            with counting_budget(backend, min(state['deadline']-time.time()-reserved_seconds, self.config['controller_seconds'])):
-                                state['evidence_capacity']=max(0,self.config['context_tokens']-count(core))
-                        finally:tools[:]=request_tools
+                # Count synchronously so the caller cannot abandon a live count registration.
+                with counting_budget(backend, min(remaining, self.config['controller_seconds'])):
+                    messages, packed = pack_context(messages, self.config['context_tokens'] - cap, count, stage=stage)
+                state['context_evidence_ids'] = packed['evidence_ids']
+                state['context_condition_quotes'] = packed['condition_quotes']
+                if self.config.get('evidence_flow') and stage in ('decision','understanding'):
+                    # Actual current request cost is a conservative acquisition allowance; synthesis repacks against its full wire request.
+                    core=copy.deepcopy(messages)
+                    for i,m in enumerate(core):
+                        if isinstance(m,HumanMessage) and m.content.startswith(MARKER):
+                            data=json.loads(m.content[len(MARKER):])
+                            if 'source_originals' in data:data['source_originals']=[]
+                            core[i]=m.model_copy(update={'content':MARKER+json.dumps(data,ensure_ascii=False,separators=(',',':'))})
+                    # Capacity probing must not replace the schema bound to the real packed request.
+                    request_tools=copy.deepcopy(tools)
+                    try:
+                        with counting_budget(backend, min(state['deadline']-time.time()-reserved_seconds, self.config['controller_seconds'])):
+                            state['evidence_capacity']=max(0,self.config['context_tokens']-count(core))
+                    finally:tools[:]=request_tools
                 if stage == 'synthesis':
                     data = json.loads(next((m.content[len(MARKER):] for m in messages
                         if isinstance(m, HumanMessage) and isinstance(m.content, str) and m.content.startswith(MARKER)), '{}'))
@@ -456,7 +445,7 @@ class ProvokeGraph:
                     'request_reserve': request_reserve, 'final_reserve': final_reserve, 'turn_tokens': self.config['turn_tokens']})
                 return None
             runnable = self.model.bind_tools(tools) if tools else self.model
-            timeout = min(remaining, self.config.get('answer_check_seconds',90) if stage=='answer_check' else self.config['final_seconds' if stage == 'synthesis' else 'controller_seconds'])
+            timeout = min(remaining, self.config['final_seconds' if stage == 'synthesis' else 'controller_seconds'])
             reserve = 0 if threshold else self.config.get('context_tokens', 4096)
             if not backend and not threshold and reserve > self.config['turn_tokens'] - consumed:
                 raise ValueError('Replacement adapter conservative token reserve exhausted')
@@ -831,7 +820,7 @@ class ProvokeGraph:
             return 'time_reserve_exhausted'
         if len(state.get('tools', [])) >= self.config['max_tool_calls']:
             return 'tool_record_limit'
-        if len(state.get('calls', [])) >= self.config['max_model_calls'] - (2 if self.config.get('answer_check_enabled') else 1):
+        if len(state.get('calls', [])) >= self.config['max_model_calls'] - 1:
             return 'model_call_limit'
         if sum(call_tokens(c) if call_tokens(c) is not None else c.get('reserved_tokens', 0) for c in state.get('calls', [])) >= self.config.get('turn_tokens', float('inf')):
             return 'turn_token_limit'
@@ -976,9 +965,7 @@ class ProvokeGraph:
                 if name == 'extract_report' and 'facts' in result:
                     state['facts'] = merge_facts(state['facts'], result['facts'], state['turn'])
                     self.refresh_state(state)
-                    for observation in result.get('raw_observations', []):
-                        if not any(all(o.get(k)==observation.get(k) for k in ('source_id','quote','value','unit')) for o in state['observations']):
-                            state['observations'].append(dict(observation, id=f"o{state['turn']}_{len(state['observations']) + 1}"))
+                    state['observations'] = merge_observations(state['observations'], result.get('raw_observations', []), state['turn'])
                     state['observations'] = invalidate_observations(state['observations'], state['facts'])
                     completed = result.get('completed_source_ids', result['source_ids'] if result['status']=='ok' else [])
                     state['pending_source_ids'] = [s for s in state['pending_source_ids'] if s not in completed]
@@ -1167,29 +1154,6 @@ class ProvokeGraph:
                 require_evidence=requires_evidence(state),
                 sources=state['sources'], analyses=state.get('analyses', []), patient_id=state['patient_id'],
                 quantities=quantities, research_draft=self.config.get('delivery_mode')=='research_draft')
-            state['answer_check'] = dict(status='not_run_research_policy' if self.config.get('delivery_mode')=='research_draft' else 'unable_to_check',checked_paragraphs=[],findings=[],notes=[],
-                reason='program_check_failed' if state['verification']['program_status']!='passed_limited_checks' else 'independent_clinical_review' if self.config.get('delivery_mode')=='research_draft' else 'disabled',request_sent=False,clinical_correctness_certified=False)
-            if self.config.get('answer_check_enabled') and state['verification']['program_status']=='passed_limited_checks':
-                try:
-                    material=answer_check_material(state,visible)
-                    schema=answer_check_schema(material)
-                    messages=[SystemMessage(content=CHECK_INSTRUCTION),HumanMessage(content=json.dumps(material,ensure_ascii=False))]
-                except Exception as exc:
-                    error=dict(stage='answer_check_preparation',type=type(exc).__name__,error=str(exc))
-                    state['errors'].append(error)
-                    state['answer_check'].update(reason='material_preparation_failed',request_sent=False,error=error)
-                    self.trace(dict(event='answer_check_preparation_failed',**error))
-                else:
-                    self.trace(dict(event='answer_check_material',material=material))
-                    reply=self.request(state,'answer_check',messages,[schema])
-                    if reply is not None:
-                        calls=reply.tool_calls
-                        raw=calls[0]['args'] if len(calls)==1 and calls[0]['name']=='AnswerCheck' else {}
-                        state['answer_check']=dict(validate_answer_check(raw,material),request_sent=True)
-                    else:
-                        state['answer_check'].update(reason=state['node_status'].get('answer_check','request_not_completed'),unchecked_paragraphs=[p['number'] for p in material['paragraphs']])
-                state['node_status']['answer_check']=state['answer_check']['status']
-                self.trace(dict(event='answer_check_result',result=state['answer_check']))
             state['task_progress'] = {}  # Historical read compatibility; no duplicate current completion state.
         else:
             state['verification'] = {'program_status': 'not_run_no_valid_answer', 'violations': [], 'clinical_review': 'pending_independent_review'}
@@ -1200,14 +1164,13 @@ class ProvokeGraph:
         state['history'].append({'role': 'user', 'content': state['question']})
         if state.get('execution_halted') and not state.get('structured_answer'):
             state['verification']=dict(program_status='not_run_technical_failure',violations=[],clinical_review='not_performed')
-            state['answer_check']=dict(status='not_sent_technical_failure',request_sent=False,clinical_correctness_certified=False)
             state['node_status'].setdefault('synthesis','not_run_technical_failure')
         state['delivery'] = (dict(status='system_failure',text='本轮工具处理发生系统技术故障，已停止后续生成；未完成依赖该操作的咨询。这不是患者资料不足，不需要为此重复检查。技术原因：'+
             '; '.join(f"{e.get('stage')}: {e.get('error_type','')} {e.get('error','')}" for e in state['errors'] if e.get('stage') in ('tool_execution','context_pack')),
             withheld_sections=[],reason=state.get('stop_reason'),errors=copy.deepcopy(state['errors'])) if state.get('execution_halted') else
             {'status': 'system_failure', 'text': '本轮任务理解发生系统故障，未生成个体化医学建议。请求和错误记录已保存，请稍后重试。',
             'withheld_sections': [], 'reason': state['stop_reason']} if state.get('stop_reason') in ('planning_failed','understanding_failed') else
-            prepare_delivery(state['structured_answer'], state['verification'],state.get('answer_check'),research_draft=self.config.get('delivery_mode')=='research_draft'))
+            prepare_delivery(state['structured_answer'], state['verification'],research_draft=self.config.get('delivery_mode')=='research_draft'))
         from provoke.presentation import product_presentation
         catalog=getattr(getattr(getattr(self,'tools',None),'corpus',None),'sources',{})
         reading_sources={sid:dict(source.get('metadata',source),

@@ -8,13 +8,13 @@ This repository contains the consultation system, resource preparation, offline 
 
 ## Release and scope
 
-- Release: `provoke-publication-20261105-layout`. Previous tags remain available.
-- Clinical implementation: adopted F evidence-reading implementation, including NYHA, age, measurement-method, genetic-classification and adult competitive-sports grounding fixes.
+- Release: `provoke-publication-20261108`. Previous tags remain available.
+- Clinical implementation: evidence retrieval and reading with existing NYHA, age, measurement-method, genetic-classification and adult competitive-sports grounding rules.
 - Model: `qwen3.7-flash-2026-07-15`, `enable_thinking=false`, temperature `0.2`, top-p `0.95`.
 - Actions: native functions. Task understanding and formal synthesis retain their JSON Schema stages.
 - One question and its current information per consultation. Cross-turn dialogue and clinical deployment are outside this research scope.
 
-This revision reorganizes the package, separates consultation from optional comparison, and removes scoring UI dependencies. Clinical prompts, schemas, formulas, admission definitions, recovery opportunities and stopping protections remain unchanged. Provenance and file hashes are in [RELEASE.json](RELEASE.json).
+This revision fixes checkpoint paths with reserved URI characters, preserves distinct literal observations and records initialization failures as stopped batches. It removes the disabled model answer checker and uncalled legacy paths, and aligns setup defaults and contract documentation. Active clinical prompts, schemas, formulas, admission definitions, recovery opportunities and stopping protections remain unchanged. Provenance and file hashes are in [RELEASE.json](RELEASE.json).
 
 ## Repository layout
 

@@ -137,7 +137,7 @@ def main():
         manifest['resource_snapshot_id']=hashlib.sha256(json.dumps({k:v['files']for k,v in assets.items()},sort_keys=True).encode()).hexdigest()
         write_json(base/'dependencies.local.json',manifest)
         from provoke.runtime.snapshot import snapshot
-        snapshot(ROOT,config,development=True)
+        snapshot(ROOT,config)
         write_json(base/'config.local.json',config)
         write_json(base/'resource-build.json',dict(proof,resource_snapshot_id=manifest['resource_snapshot_id'],
             no_model_api_calls=True,original_frozen_manifest_modified=False,

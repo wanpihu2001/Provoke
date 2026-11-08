@@ -765,6 +765,28 @@ def raw_observations(sources: list[dict]) -> list[dict]:
     return observations
 
 
+def merge_observations(existing: list[dict], proposals: list[dict], turn: int) -> list[dict]:
+    observations = copy.deepcopy(existing)
+    identity = ('source_id', 'subject_id', 'date', 'start', 'end', 'occurrence_id', 'quote', 'value', 'unit', 'status')
+    for proposal in proposals:
+        if not any(all(old.get(k) == proposal.get(k) for k in identity) for old in observations):
+            observations.append(dict(copy.deepcopy(proposal), id=f'o{turn}_{len(observations) + 1}'))
+    return observations
+
+
+def observation_covered(observation: dict, fact: dict) -> bool:
+    """Only omit a literal span when a current fact binds that same occurrence."""
+    binding = fact.get('binding') or {}
+    start, end = observation.get('start'), observation.get('end')
+    return bool(fact.get('active') and fact.get('status') in ('known', 'negated')
+        and observation.get('status') == 'known'
+        and all(fact.get(k) == observation.get(k) for k in ('source_id', 'subject_id', 'value', 'unit'))
+        and (not fact.get('date') or not observation.get('date') or fact['date'] == observation['date'])
+        and binding.get('source_id', fact.get('source_id')) == observation.get('source_id')
+        and type(start) is int and type(end) is int and type(binding.get('end')) is int
+        and binding.get('start') == start and start < binding['end'] <= end)
+
+
 def merge_facts(existing: list[dict], proposals: list[dict], turn: int) -> list[dict]:
     from provoke.clinical.context import equivalent
     facts = copy.deepcopy(existing)
