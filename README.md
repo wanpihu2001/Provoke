@@ -2,7 +2,7 @@
 
 **A PROblem-oriented, Tool-Augmented Agent for Verifiable Orchestration of Knowledge and Evidence in HCM Consultation**
 
-Provoke is a single-turn research agent for adult hypertrophic cardiomyopathy (HCM) consultation. It combines source retrieval and reading, clinical-data grounding, registered risk calculation and reported-genetic-result interpretation. Each question starts from an independent state and produces one answer.
+Provoke is an  agent for adult hypertrophic cardiomyopathy (HCM) consultation. It combines source retrieval and reading, clinical-data grounding, registered risk calculation and reported-genetic-result interpretation. Each question starts from an independent state and produces one answer.
 
 This repository contains the consultation system, resource preparation, offline tests and an optional same-backbone Base comparison command. It does not contain a scoring application, expert ratings, study question banks or statistical analysis pipeline.
 
